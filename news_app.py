@@ -66,7 +66,15 @@ INDUSTRY_RE = rx([
 NOISE_RE = rx([
     r"promo codes?", r"coupons?", r"discounts?", r"best deals?", r"on sale",
     r"black friday", r"cyber monday", r"prime day", r"gift guide", r"horoscope",
+    # paid market-research press releases ("AI market to reach $X billion by 2035 at 30% CAGR")
+    r"cagr", r"market size", r"market share", r"market (?:to|will|is expected to) (?:reach|hit|grow|surpass)",
+    r"forecast(?:ed)? (?:to|by|through) 20\d\d", r"press release",
 ])
+
+# Paid or sponsored posts are skipped entirely (checked on author, feed categories and URL).
+SPONSORED_RE = re.compile(r"sponsored|partner content|paid (?:post|content)|brandvoice|advertorial"
+                          r"|technology review insights", re.I)
+SPONSORED_TITLE_RE = re.compile(r"^sponsored\b|[\[(]sponsored[\])]", re.I)
 
 # First match wins, title checked before summary.
 CATEGORIES = [
@@ -225,6 +233,16 @@ def parse_feed(data: bytes, feed_name: str) -> list[dict]:
                 source = c.text.strip()
                 if title.endswith(" - " + source):
                     title = title[: -len(source) - 3].strip()
+        author = clean(child_text(el, "creator", "author"))
+        if not author:
+            for c in el:  # Atom: <author><name>...</name></author>
+                if local(c.tag) == "author":
+                    author = clean(child_text(c, "name"))
+                    break
+        categories = " ".join((c.text or c.get("term") or "") for c in el if local(c.tag) == "category")
+        if (SPONSORED_RE.search(author + " " + categories) or SPONSORED_TITLE_RE.search(title)
+                or "/sponsored" in link.lower()):
+            continue
         summary = shorten(clean(child_text(el, "description", "summary", "encoded", "content")))
         if jaccard(tokens(summary), tokens(title + " " + source)) > 0.6:
             summary = ""  # summary only repeats the headline
@@ -233,6 +251,8 @@ def parse_feed(data: bytes, feed_name: str) -> list[dict]:
             "url": norm_url(link),
             "summary": summary,
             "source": source,
+            "author": author,
+            "feed": feed_name,
             "published_dt": parse_date(child_text(el, "pubdate", "published", "updated", "date", "issued")),
         })
     return items
@@ -267,13 +287,15 @@ def categorize(a: dict) -> str:
 
 
 def select(candidates: list[dict], existing: list[dict], limit: int, max_per_source: int,
-           recent_titles: list[str] = ()) -> list[dict]:
+           recent_titles: list[str] = (), feed_caps: dict | None = None) -> list[dict]:
+    feed_caps = feed_caps or {}
     picked = list(existing)
     seen_ids = {a["id"] for a in picked}
     # Compare against this week's picks and recent weeks' picks, so a story
     # covered by a second outlet a few days later is not repeated.
     title_sets = [tokens(t) for t in recent_titles] + [tokens(a["title"]) for a in picked]
     per_source = Counter(a["source"] for a in picked)
+    per_feed = Counter(a.get("feed") for a in picked)
 
     for enforce_cap in (True, False):  # second pass relaxes the per-source cap
         for a in candidates:
@@ -283,6 +305,8 @@ def select(candidates: list[dict], existing: list[dict], limit: int, max_per_sou
                 continue
             if enforce_cap and per_source[a["source"]] >= max_per_source:
                 continue
+            if a.get("feed") in feed_caps and per_feed[a["feed"]] >= feed_caps[a["feed"]]:
+                continue  # per-feed caps always hold
             t = tokens(a["title"])
             if any(jaccard(t, other) >= 0.5 for other in title_sets):
                 continue  # same story from another outlet
@@ -290,6 +314,7 @@ def select(candidates: list[dict], existing: list[dict], limit: int, max_per_sou
             seen_ids.add(a["id"])
             title_sets.append(t)
             per_source[a["source"]] += 1
+            per_feed[a.get("feed")] += 1
     return picked
 
 
@@ -310,6 +335,11 @@ def open_db(path: Path) -> sqlite3.Connection:
     con = sqlite3.connect(path)
     con.row_factory = sqlite3.Row
     con.executescript(SCHEMA)
+    for column in ("author", "feed"):
+        try:
+            con.execute(f"ALTER TABLE articles ADD COLUMN {column} TEXT")
+        except sqlite3.OperationalError:
+            pass  # already there
     return con
 
 
@@ -502,6 +532,8 @@ def main(argv: list[str] | None = None) -> int:
     max_per_source = cfg.get("max_per_source", 8)
     min_score = cfg.get("min_score", 2.0)
     feeds = [f for f in cfg["feeds"] if f.get("enabled", True)]
+    blocked = [b.lower() for b in cfg.get("blocked_sources", [])]
+    feed_caps = {f["name"]: f["max_items"] for f in feeds if "max_items" in f}
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -530,26 +562,33 @@ def main(argv: list[str] | None = None) -> int:
 
     window_start = now - timedelta(days=days)
     fresh: dict[str, dict] = {}
-    for _, items, _ in results:
+    report = []
+    for feed, items, err in results:
+        recent = 0
         for a in items:
+            if any(b in a["source"].lower() for b in blocked):
+                continue
             if a["published_dt"] is None:
                 a["published_dt"], a["undated"] = now, True
             if not (window_start <= a["published_dt"] <= now + timedelta(days=1)):
                 continue
+            recent += 1
             a["id"] = hashlib.sha1(a["url"].encode()).hexdigest()[:16]
             a["score"] = score(a, now, days)
             a["category"] = categorize(a)
             if a["id"] not in fresh or a["score"] > fresh[a["id"]]["score"]:
                 fresh[a["id"]] = a
+        report.append({"name": feed["name"], "ok": err is None, "error": err,
+                       "items": len(items), f"last_{days}_days": recent})
 
     with con:
         con.executemany("""
-            INSERT INTO articles(id,url,title,summary,source,published,fetched,category,score)
-            VALUES(?,?,?,?,?,?,?,?,?)
+            INSERT INTO articles(id,url,title,summary,source,published,fetched,category,score,author,feed)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?)
             ON CONFLICT(id) DO UPDATE SET title=excluded.title, summary=excluded.summary,
-              category=excluded.category, score=excluded.score""",
+              category=excluded.category, score=excluded.score, author=excluded.author, feed=excluded.feed""",
             [(a["id"], a["url"], a["title"], a["summary"], a["source"], a["published_dt"].isoformat(),
-              now.isoformat(), a["category"], a["score"]) for a in fresh.values()])
+              now.isoformat(), a["category"], a["score"], a["author"], a["feed"]) for a in fresh.values()])
 
     used_before = {r[0] for r in con.execute("SELECT article_id FROM picks WHERE week != ?", (week,))}
     recent_titles = [r[0] for r in con.execute("""
@@ -561,7 +600,7 @@ def main(argv: list[str] | None = None) -> int:
         key=lambda a: (a["score"], a["published_dt"]), reverse=True)
     print(f"Stories from the last {days} days: {len(fresh)}, about the AI software industry: {len(candidates)}")
 
-    picks = select(candidates, existing, limit, max_per_source, recent_titles)
+    picks = select(candidates, existing, limit, max_per_source, recent_titles, feed_caps)
     new_ids = [a["id"] for a in picks if a["id"] not in {e["id"] for e in existing}]
     with con:
         con.executemany("INSERT OR IGNORE INTO picks(week, article_id) VALUES(?, ?)", [(week, i) for i in new_ids])
@@ -573,8 +612,11 @@ def main(argv: list[str] | None = None) -> int:
 
     week_file = out / f"{week}.html"
     week_file.write_text(render_week(week, picks, len(ok), now), encoding="utf-8")
+    status_file = (Path(args.db) if args.db else out / "news.db").parent / "feed-status.json"
+    status_file.write_text(json.dumps({"checked": now.isoformat(timespec="seconds"), "feeds": report},
+                                      indent=2), encoding="utf-8")
     (out / f"{week}.json").write_text(json.dumps(
-        [{k: a[k] for k in ("title", "url", "summary", "source", "category", "score")}
+        [{k: a.get(k, "") for k in ("title", "url", "summary", "source", "author", "feed", "category", "score")}
          | {"published": a["published_dt"].isoformat()} for a in picks], indent=2), encoding="utf-8")
     (out / "index.html").write_text(render_week(week, picks, len(ok), now), encoding="utf-8")  # latest week
     (out / "weeks.html").write_text(render_archive(con), encoding="utf-8")

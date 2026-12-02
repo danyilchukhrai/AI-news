@@ -4,14 +4,51 @@
   "max_per_source": 8,
   "min_score": 2.0,
   "feeds": [
-    {"name": "TechCrunch AI", "url": "https://techcrunch.com/category/artificial-intelligence/feed/"},
-    {"name": "VentureBeat AI", "url": "https://venturebeat.com/category/ai/feed/"},
-    {"name": "The Verge AI", "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"},
-    {"name": "MIT Technology Review", "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed"},
-    {"name": "Ars Technica AI", "url": "https://arstechnica.com/ai/feed/"},
-    {"name": "Wired AI", "url": "https://www.wired.com/feed/tag/ai/latest/rss"},
-    {"name": "The Register AI", "url": "https://www.theregister.com/software/ai_ml/headlines.atom"},
-    {"name": "AI News", "url": "https://www.artificialintelligence-news.com/feed/"},
-    {"name": "Google News", "url": "https://news.google.com/rss/search?q=%22artificial+intelligence%22+OR+%22generative+AI%22+software+industry+when:7d&hl=en-US&gl=US&ceid=US:en"}
+    {
+      "name": "TechCrunch AI",
+      "url": "https://techcrunch.com/category/artificial-intelligence/feed/"
+    },
+    {
+      "name": "VentureBeat AI",
+      "url": "https://venturebeat.com/category/ai/feed/"
+    },
+    {
+      "name": "The Verge AI",
+      "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"
+    },
+    {
+      "name": "MIT Technology Review",
+      "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed"
+    },
+    {
+      "name": "Ars Technica AI",
+      "url": "https://arstechnica.com/ai/feed/"
+    },
+    {
+      "name": "Wired AI",
+      "url": "https://www.wired.com/feed/tag/ai/latest/rss"
+    },
+    {
+      "name": "The Register AI",
+      "url": "https://www.theregister.com/software/ai_ml/headlines.atom"
+    },
+    {
+      "name": "AI News",
+      "url": "https://www.artificialintelligence-news.com/feed/"
+    },
+    {
+      "name": "Google News",
+      "url": "https://news.google.com/rss/search?q=%22artificial+intelligence%22+OR+%22generative+AI%22+software+industry+when:7d&hl=en-US&gl=US&ceid=US:en",
+      "max_items": 6
+    }
+  ],
+  "blocked_sources": [
+    "openPR",
+    "EIN Presswire",
+    "PR Newswire",
+    "GlobeNewswire",
+    "Business Wire",
+    "Britannica",
+    "Wikipedia"
   ]
 }

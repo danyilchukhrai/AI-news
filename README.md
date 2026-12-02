@@ -34,7 +34,7 @@ GitHub runs the app every Monday on its own servers and publishes the page at `h
 
 After that, it updates every Monday at 07:00 UTC. To rebuild now, open the Actions tab, choose "Weekly AI news digest", and click "Run workflow". Editing `feeds.json` on GitHub also triggers a rebuild.
 
-The page is public, which is required for free GitHub Pages. If a feed fails, open the latest run in the Actions tab and look at the "Build this week's digest" step to see which one. GitHub can pause scheduled runs in a repository with no activity for 60 days; the weekly update normally prevents that, but if it happens, the Actions tab shows a button to turn it back on.
+The page is public, which is required for free GitHub Pages. To see whether every feed is working, open `data/feed-status.json` in the repository after a run. GitHub can pause scheduled runs in a repository with no activity for 60 days; the weekly update normally prevents that, but if it happens, the Actions tab shows a button to turn it back on.
 
 ## Run it automatically on your own computer
 
@@ -54,10 +54,13 @@ Everything common is in `feeds.json`:
 - `days`: how far back to look (7)
 - `max_per_source`: limit per outlet, so one site can't fill the whole digest (8)
 - `min_score`: raise it for stricter filtering, lower it for more stories
-- `feeds`: add or remove any RSS or Atom feed; set `"enabled": false` to pause one
+- `feeds`: add or remove any RSS or Atom feed; set `"enabled": false` to pause one; add `"max_items": 6` to a feed to limit how many stories it can contribute (used for Google News, which mixes in many small sites)
+- `blocked_sources`: outlets that are never used, such as press-release sites
+
+Sponsored or paid posts are skipped automatically, and market-research press releases ("market to reach $X billion at Y% CAGR") are filtered out.
 
 To change which topics count as "AI software industry", edit the word lists near the top of `news_app.py` (`AI_RE`, `INDUSTRY_RE`, `NOISE_RE`, and `CATEGORIES`).
 
 ## If a feed fails
 
-The app prints each feed that failed and carries on with the rest. News sites sometimes move their feed address or block automated readers; if one keeps failing, remove it or replace it with a working address in `feeds.json`.
+The app prints each feed that failed, writes the same report to `feed-status.json` (next to `news.db`), and carries on with the rest. News sites sometimes move their feed address or block automated readers; if one keeps failing, remove it or replace it with a working address in `feeds.json`.
