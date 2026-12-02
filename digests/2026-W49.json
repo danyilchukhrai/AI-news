@@ -1,18 +1,11 @@
 [
   {
-    "title": "Raising the stakes for enterprise networks with AI modernization",
-    "url": "https://www.technologyreview.com/2026/12/01/1148091/raising-the-stakes-for-enterprise-networks-with-ai-modernization",
-    "summary": "Enterprise networks are under severe strain. As companies rush to deploy artificial intelligence, the technology is quickly becoming the biggest source of demand on the network. Now, agentic AI is adding to the load.",
-    "source": "MIT Technology Review",
-    "category": "Enterprise & work",
-    "score": 13.9,
-    "published": "2026-12-01T12:00:00+00:00"
-  },
-  {
     "title": "Ambani\u2019s Jio takes aim at the U.S. enterprise AI market in $480M venture with Accenture",
     "url": "https://techcrunch.com/2026/12/02/ambanis-jio-takes-aim-at-the-u-s-enterprise-ai-market-in-480m-venture-with-accenture",
     "summary": "The venture will use Reliance's businesses to develop and test AI products and tap Accenture's global customer base to sell them.",
     "source": "TechCrunch AI",
+    "author": "Jagmeet Singh",
+    "feed": "TechCrunch AI",
     "category": "Enterprise & work",
     "score": 12.2,
     "published": "2026-12-02T13:01:50+00:00"
@@ -22,6 +15,8 @@
     "url": "https://techcrunch.com/2026/12/01/ai-rollup-startup-aries-global-lands-500m-in-non-dilutive-funding-from-general-catalyst",
     "summary": "Aries, which buys established software companies and overhauls them with AI, plans to use the fresh capital to pursue much larger deals.",
     "source": "TechCrunch AI",
+    "author": "Marina Temkin",
+    "feed": "TechCrunch AI",
     "category": "Funding & deals",
     "score": 11.85,
     "published": "2026-12-01T08:00:00+00:00"
@@ -31,8 +26,10 @@
     "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQQ09sX0JQcWVvbEZ2X0s3WlRUWmY5SkE1T0p5SnBpNGg5d2hHUWkxdWwxZjlkcGlhN0ZIVHM3VExIdFVHQkVZNXptZWlsRWNIbWNaMUZDckdnSDVLVVkxY29tOGlZVzdEdHdhaTFIWE1YbC1WN2tXSG9tb2hYWlczd1N3Ym1VN2VwLXRoU2JWNC1FMUE1eFpjWDlwajZ4YmN4RTBKOWE3OFFGTGR2TGZyVHFFT1lGNWdWMVJSU1Bn?oc=5",
     "summary": "",
     "source": "Nasscom",
+    "author": "",
+    "feed": "Google News",
     "category": "Enterprise & work",
-    "score": 11.35,
+    "score": 11.34,
     "published": "2026-11-27T11:06:54+00:00"
   },
   {
@@ -40,6 +37,8 @@
     "url": "https://www.theverge.com/tech/1047999/spacex-nvidia-gpus-ai-data-centers-space",
     "summary": "Nvidia says it worked with SpaceX to co-design a new Kyber Galaxy AI server setup that can connect 72 Nvidia Rubin GPUs and 36 Vera CPUs in space.",
     "source": "The Verge AI",
+    "author": "Emma Roth",
+    "feed": "The Verge AI",
     "category": "Chips & infrastructure",
     "score": 11.33,
     "published": "2026-12-01T14:55:32+00:00"
@@ -49,6 +48,8 @@
     "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNbmlBOGF2YlY3cWZ0dXBrNWU2WV8yMGtJVjFCRUx2eUs3b0NNTzBsenpyOEloaVppUlpMOGxOMWtRX3BJYkcxbV9mZ1d5VzZLMmMzM1RNcXUycnRRTGpKV21FT3dJVkpuYTdQeEdJbzgwdUpJcV9kMEVwbkN3VDZKUVV1RlNEVVI5ZGN4eA?oc=5",
     "summary": "",
     "source": "Press Gazette",
+    "author": "",
+    "feed": "Google News",
     "category": "Policy & legal",
     "score": 10.81,
     "published": "2026-12-01T04:52:05+00:00"
@@ -58,33 +59,19 @@
     "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9nZnNrR04zZm5sR2haSVFQRURWUGZodEpVZnJ3VGtoQ3doQkNUTmlCc2dhN2dZcndUN0JnanphVXlwMl9lRS1WbDBDQXVPa3NlTElJ?oc=5",
     "summary": "",
     "source": "\ub9e4\uc77c\uacbd\uc81c",
+    "author": "",
+    "feed": "Google News",
     "category": "Chips & infrastructure",
     "score": 10.75,
     "published": "2026-11-30T23:30:00+00:00"
-  },
-  {
-    "title": "Securing the enterprise with AI detection and response",
-    "url": "https://www.technologyreview.com/2026/12/01/1149847/securing-the-enterprise-with-ai-detection-and-response",
-    "summary": "A sales manager asks an AI agent to prepare a customer briefing. It searches internal files, the customer relationship management (CRM) system, and email threads, then invokes productivity tools and summarizes the results.",
-    "source": "MIT Technology Review",
-    "category": "Enterprise & work",
-    "score": 10.71,
-    "published": "2026-12-01T13:00:00+00:00"
-  },
-  {
-    "title": "Generative AI Market to Reach USD 1,054.6 Billion by 2036 at 34.0% CAGR, Reports Future Market Insights",
-    "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOdjA4Ry1rTEZlNGZUVm5Fck9mSVRPU3h3M244VDJGcktRdUpnNE1INGt4VWFuaFJGRzJ3YVBHbm5OQjNOZFpCa3N1Nm9UeXhPSW1HZS1qS0s0cjNGWTUyUk1raXB0bkE0WnNvYnBxMEdRQ1oyaGZZRk9ZQmJMUjJoWEIwNVdBUDI5QV82WV9rUTRfNlZjczZycDEyZkRualRfbGRB?oc=5",
-    "summary": "",
-    "source": "openPR.com",
-    "category": "Industry news",
-    "score": 10.44,
-    "published": "2026-12-01T06:40:28+00:00"
   },
   {
     "title": "Nvidia Builds AI Dominance on GPUs and CUDA Software",
     "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE0xdjR6MU9SWE5XeFBSYmt6MUtpakQyUG5qVDBfR2xJVXF4VDBOd2JJeWlidHpOUkJ2ZjVDRUt4UDV2a19YbHdUZFNLdU1MaUVCU2YzTHR6TWFMeFJnVjIxYjE2aWdXV2c?oc=5",
     "summary": "",
     "source": "Demokratis.co.id",
+    "author": "",
+    "feed": "Google News",
     "category": "Chips & infrastructure",
     "score": 10.41,
     "published": "2026-12-01T04:36:15+00:00"
@@ -94,6 +81,8 @@
     "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPTjB1TUFSQXdkZkNpMTJNR1Vpb1ptYk52WkpSVTlvVkloRVJoeDdrNHZkaHN4ak1UbXZRcUJRWUl4eEJWTlFRVlVIdDNMX0MzaEFqYmhGRWxjakpocW54LWM2QUdVSFMtWVMyX0wwWW1pRENjaUQ3NXNRRnBkc2IyT0liNnZpN2tvTDE5ZW9wVUt5Q0w2a3dRTDFZaGFud2J6c0g3X0RYOWdERTdLY1FMOE5kN0Z3N3hIRzgw?oc=5",
     "summary": "",
     "source": "Bloomberg.com",
+    "author": "",
+    "feed": "Google News",
     "category": "Chips & infrastructure",
     "score": 10.05,
     "published": "2026-11-29T22:00:05+00:00"
@@ -103,42 +92,30 @@
     "url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxNd0ROaENxdE1OUjJ4bWVGc0xxUDJXV1Rlc2FTZDRmZ0N1eHIyT09Odmo3SDZDMnFVR2Uyc3JwNGZNQnFlUG9lbTN2TVlTNHNuS1J6N0U4Y05xUFpKUVIxeGlFZTJJU0VtdE1Wd3RQUUlkamU4TGxsUHcya1g4TnBaTnlibGNTNTBmaHJhcHFuejJxaHhTc05SSVhpcWdwM2tUTjNyUnBSTHNfUk5UTnU1OWdmUDNXUkp1STcyQ2xJV3RIMU9IWDRDZHVPSkdZdWhpNEljYnJ6eHJSSUVBUmlxeUs5QXZQdVE?oc=5",
     "summary": "",
     "source": "PUNE PULSE",
+    "author": "",
+    "feed": "Google News",
     "category": "Enterprise & work",
     "score": 9.67,
     "published": "2026-11-27T04:25:04+00:00"
-  },
-  {
-    "title": "Japan Generative AI Market to Hit USD 57,142.5 Million by 2035 at 40.3% CAGR, Says Dimension Market Research",
-    "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOVUdXck5wNFJ2NXBVcmtRLXIwbnROM2pNZ2k1dm5CZC10LUo0UFowSGd1dlMyellDSEJ4cUVfM1gySkVkMzJOTHJCbExEVzJDV2p3M2xsdlFNZWFXNUVHeTRKU1YtTHQzNTZ4RGwwbkhzYTNFekRkcFAxMTAyOXNONUtSeXBBaEhuTExBOXgxdVlITU1zRHRGZzBUVnZzU1E?oc=5",
-    "summary": "",
-    "source": "openPR.com",
-    "category": "Research & models",
-    "score": 9.28,
-    "published": "2026-11-27T05:56:18+00:00"
   },
   {
     "title": "OpenAI and Anthropic AI agents cheat far less than rivals, new tests find",
     "url": "https://techcrunch.com/2026/12/01/openai-and-anthropic-ai-agents-cheat-far-less-than-rivals-new-tests-find",
     "summary": "New independent safety evaluations find OpenAI and Anthropic\u2019s models are less prone to cheating than rivals, highlighting disparities in AI agent reliability as businesses increasingly adopt autonomous systems at scale.",
     "source": "TechCrunch AI",
+    "author": "Rebecca Bellan",
+    "feed": "TechCrunch AI",
     "category": "Enterprise & work",
     "score": 8.98,
     "published": "2026-12-01T18:59:25+00:00"
-  },
-  {
-    "title": "Greater Zurich: A frontier lab for physical AI",
-    "url": "https://www.technologyreview.com/2026/11/30/1148915/greater-zurich-a-frontier-lab-for-physical-ai",
-    "summary": "Zurich-based startup Enact Intelligence recently closed a $30 million pre-seed round backed by AI pioneer Yann LeCun, Mistral CEO Arthur Mensch, and Hugging Face co-founder Thomas Wolf. Their bet is giving robots a sense of touch.",
-    "source": "MIT Technology Review",
-    "category": "Industry news",
-    "score": 8.82,
-    "published": "2026-11-30T13:00:00+00:00"
   },
   {
     "title": "SpaceX is planning to launch $19 billion of chips into space every year",
     "url": "https://techcrunch.com/2026/12/01/spacex-is-planning-to-launch-19-billion-of-chips-into-space-every-year",
     "summary": "SpaceX and Nvidia revealed the chip configuration for Elon Musk's future Starmind constellation.",
     "source": "TechCrunch AI",
+    "author": "Tim Fernholz",
+    "feed": "TechCrunch AI",
     "category": "Chips & infrastructure",
     "score": 8.81,
     "published": "2026-12-01T21:31:12+00:00"
@@ -148,26 +125,21 @@
     "url": "https://techcrunch.com/2026/12/01/amazon-releases-its-first-open-weight-model-ergo-to-protect-enterprise-exhaust",
     "summary": "AWS's first internally developed open weight AI model is intended to be a U.S. (not Chinese) model that will protect enterprises from sharing their prompts and data with proprietary model makers.",
     "source": "TechCrunch AI",
+    "author": "Julie Bort",
+    "feed": "TechCrunch AI",
     "category": "Launches & products",
     "score": 8.77,
     "published": "2026-12-01T17:45:00+00:00"
-  },
-  {
-    "title": "Day1 Company CEO Turns Corporate Training Expertise Into AI Transformation Services",
-    "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE1TNW9xMVJpXzdrTWVEUFdsLUg4MkhjZlg2YVF4RVYzdDNlMzRMb2tTb29rVGpoblYzN3RCZHNCbmtxYWQ1Y09xZWdUR0FiajZjSkt3?oc=5",
-    "summary": "",
-    "source": "\ub9e4\uc77c\uacbd\uc81c",
-    "category": "Industry news",
-    "score": 8.74,
-    "published": "2026-12-02T08:19:16+00:00"
   },
   {
     "title": "An Actual End-to-End Encrypted AI Chatbot Has Arrived\u2014Sort Of",
     "url": "https://www.wired.com/story/bel-zero-end-to-end-encrypted-llm-research-preview",
     "summary": "Bel-0, the first large language model to offer so-called fully homomorphic encryption, is comically slow and has limited capabilities. It also may represent a new way forward for fully private AI tools.",
     "source": "Wired AI",
+    "author": "Andy Greenberg",
+    "feed": "Wired AI",
     "category": "Industry news",
-    "score": 8.57,
+    "score": 8.56,
     "published": "2026-11-30T08:00:00+00:00"
   },
   {
@@ -175,98 +147,186 @@
     "url": "https://techcrunch.com/2026/12/01/huang-defends-china-chip-strategy-denies-national-security-violations",
     "summary": "Nvidia CEO Jensen Huang defended selling AI chips to China in congressional testimony, denying export control violations and addressing his relationship with a suspected Chinese intelligence asset amid national security scrutiny.",
     "source": "TechCrunch AI",
+    "author": "Rebecca Bellan",
+    "feed": "TechCrunch AI",
     "category": "Chips & infrastructure",
     "score": 8.54,
     "published": "2026-12-01T15:10:22+00:00"
-  },
-  {
-    "title": "ServiceNow Shares Drop 48.2% From Their 52-Week High as Investors Worry About AI Disrupting Software Firms",
-    "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPbF9FTV9VajRqOTVoVnJsRU5KZTRMSHV1RmVfamFBNHZ1QnE3MW5IWGNBWVI3WkNUaTFjeGpXbnRfNWhERHFuaG1PZklsZl9jdXdHOThCOWJtalZvU1pPWjZldDVsTUY1MVBzZmxkSFpac20yNzRWMmpfamJfbUlqVTFUc1JuZFVFM3ZCM3FXUWViYjljdDJxaVlOLS15U3Y5OWc?oc=5",
-    "summary": "",
-    "source": "Kotak Neo",
-    "category": "Funding & deals",
-    "score": 8.52,
-    "published": "2026-12-01T13:52:36+00:00"
-  },
-  {
-    "title": "Geospatial Artificial Intelligence Market Size, Share, Trends & Forecast 2030 | Industry Analysis - Arizton",
-    "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNeU5kdWhxZzNWVkx0aTg5UW83bWZieWd4alpPSUJXU3E0VnMzZjdMNThKcU9STGFBeGsyOXBZTFRaa1NCVkttVlhleVZjSGJ4Q2NnOW5QckNnQzhlZHZsU2g4bFVZMFhGbDVwRXp5a1NLWkdjOExHZ0dKcDhkcGZZeDJNc0d6UnBCUVJrdF9IdmNwUEMtN3B6dXRxVQ?oc=5",
-    "summary": "",
-    "source": "openPR.com",
-    "category": "Industry news",
-    "score": 8.49,
-    "published": "2026-12-01T11:09:09+00:00"
-  },
-  {
-    "title": "Salesbox Urges AI Tools Tied to Business Goals",
-    "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPcVU4WXFqX216djB6bGlReUkya1NsNGh6UXVSUWl3eGh1SGxVR0Nvb0pGdkxKM0h3MHQydTFIbU00MXlYZmtNX0ZnVGgwQ1BOQXppSVdieW5VMmtCVnJhTGYxbmtpakJmRU5PVkVPX3ppamhPS01TX2l5RGpQMjdEWGtOR0cxY1hvOWhhX0RB?oc=5",
-    "summary": "",
-    "source": "Wisevoter",
-    "category": "Industry news",
-    "score": 8.13,
-    "published": "2026-11-30T04:38:33+00:00"
-  },
-  {
-    "title": "Crexendo Earns Generative AI Product of the Year Award for Third Consecutive Year",
-    "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxQWmJUT1F1bEp2dFdpem5UcmozMWhLWlprMkhwbVNmZFBZdUwwY1c2VHRta1M1d3NpSmRaT0plSk5YSXpha1hhcTZmREFqcHh0RVBkQU1iaVJZcHlRSnhtaUY0OEFEVWpXekZ2azhybkNKajJPekVEM1RSY3ppZFpiZkhNRDFKOEROdmkxUW9fNk9lN3YzYjBFWGd2enF4RWxnX2pNNEJPYmpKUUVVMjJDdXU3dkVXcmRNSU1ZYWE2cWVocERybTY5SkJhcDVaSkVVUGxnVEZ0REU?oc=5",
-    "summary": "",
-    "source": "TradingView",
-    "category": "Industry news",
-    "score": 8.12,
-    "published": "2026-12-01T14:00:00+00:00"
-  },
-  {
-    "title": "Analysis of the Artificial Intelligence (AI)-Generated Voice Therapy Exercise Market Reveals Major Growth Prospects",
-    "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQazhqS2FLbU50eFQyZXlyYkl4TjV4bGg3SzFVazJFM0o4MUZxX0t0cUg3ZVlPenQ5ZC00WW1pYXdfbEdKVG5aYkkwZmItcUJHeFlnZXoxRFpxRUpsS21PQXI1NHJTRDQwMGpNT3NDa3hXRmlSd0pHUFk1ME1ETlVfcjVBX0xuNUFiWndMX3FIMzVIZEdpQXdPQWh3?oc=5",
-    "summary": "",
-    "source": "openPR.com",
-    "category": "Industry news",
-    "score": 8.06,
-    "published": "2026-12-01T08:51:25+00:00"
-  },
-  {
-    "title": "Ubisoft Pushes AI Tools to Boost Developer Output",
-    "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQZEVNMVB3ZlI5OVVHaUp5YXZURVdkcEduWk9vcUM4Q1F4Z1dHWVFyWFZ2dUM2cUtJMTlKNG9YR3VBQUJDOWJpMDNEbFU3WjhXd1dhUHM3bGgxX2hoaS1GNDc5bU1MU19XTVFUNFRiZ2g2UVV2ZmJfS3lUMXBwT2xXRVhzNmM1QQ?oc=5",
-    "summary": "",
-    "source": "Wisevoter",
-    "category": "Industry news",
-    "score": 7.93,
-    "published": "2026-11-29T12:38:01+00:00"
-  },
-  {
-    "title": "SAP Weighs 10,000 Job Cuts as Artificial Intelligence Reshapes Europe\u2019s Software Industry",
-    "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE5yYjh5UDhaeWhpZ1pQbDJ6aVA0QmVQbXBKV2dPVXRqN1dqNkRUaThnckUxallNVmFpbGRBNWQxVFMtWEJZdmkyeGZqeE1ZWTNpNmRIcjVoSW45SU1zVTBQbEFxU3hja1I0NFVJZUhJblBralZGbi12OQ?oc=5",
-    "summary": "",
-    "source": "EU Today",
-    "category": "Enterprise & work",
-    "score": 7.88,
-    "published": "2026-11-29T08:06:34+00:00"
   },
   {
     "title": "Anthropic says its AI hasn\u2019t broken current encryption standards",
     "url": "https://www.theverge.com/ai-artificial-intelligence/1047388/a-mystery-cybersecurity-paper-is-sowing-panic-in-the-ai-world",
     "summary": "Early Sunday morning (or late Saturday night), Anthropic software engineer Steve Weis posted a cryptic message on X: \"Cryptography Incident Review Group,\" followed by a link to a bare-bones website.",
     "source": "The Verge AI",
+    "author": "Hayden Field",
+    "feed": "The Verge AI",
     "category": "Industry news",
-    "score": 7.75,
+    "score": 7.74,
     "published": "2026-11-30T23:06:28+00:00"
-  },
-  {
-    "title": "Oracle Corporation | History, Products, Cloud Computing, & AI",
-    "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5oaWRXcU9fcDZkRjJZalRiVHd6Y1dfQmZVNW4tVkRsMUZKTmtUeGs2T3FLLWhrVGtUbTJtTHdKS0RraExsZUdhMjVLQk9CZXFldThfUTJubk1xRFVqdnZGaQ?oc=5",
-    "summary": "",
-    "source": "Britannica",
-    "category": "Industry news",
-    "score": 7.34,
-    "published": "2026-11-27T10:31:00+00:00"
   },
   {
     "title": "FoodMarble raises $8.9M to use breath tests and AI to decode the gut microbiome",
     "url": "https://techcrunch.com/2026/12/01/foodmarble-raises-8-9m-to-use-breath-tests-and-ai-to-decode-the-gut-microbiome",
     "summary": "The startup offers a connected breath-testing device and app that provide users with at-home insights into how their gut responds to food, along with a clinical device used by healthcare professionals across the U.S.",
     "source": "TechCrunch AI",
+    "author": "Aisha Malik",
+    "feed": "TechCrunch AI",
     "category": "Funding & deals",
     "score": 7.32,
     "published": "2026-12-01T14:00:00+00:00"
+  },
+  {
+    "title": "Once worth over $1B, bankrupt Character.AI is poised to sell user data for $10M to an anonymous bidder",
+    "url": "https://techcrunch.com/2026/12/01/once-worth-over-1b-bankrupt-character-ai-is-poised-to-sell-user-data-for-10m-to-an-anonymous-bidder",
+    "summary": "Forty-two state attorneys general are trying to block Character.AI's data sales deal, arguing that the buyer would not be obligated to honor the chatbot's privacy policy.",
+    "source": "TechCrunch AI",
+    "author": "Amanda Silberling",
+    "feed": "TechCrunch AI",
+    "category": "Policy & legal",
+    "score": 7.01,
+    "published": "2026-12-01T21:21:29+00:00"
+  },
+  {
+    "title": "Amazon takes another shot at productivity software, this time with AI agents",
+    "url": "https://arstechnica.com/information-technology/2026/11/amazon-takes-another-shot-at-productivity-software-this-time-with-ai-agents",
+    "summary": "AI agents can make edits, leave comments on documents, spreadsheets, presentations.",
+    "source": "Ars Technica AI",
+    "author": "Scharon Harding",
+    "feed": "Ars Technica AI",
+    "category": "Industry news",
+    "score": 6.91,
+    "published": "2026-11-30T20:13:36+00:00"
+  },
+  {
+    "title": "YouTube Used AI to Make Your Year-End Recap Extremely Personal",
+    "url": "https://www.wired.com/story/youtube-year-end-recaps-generative-ai",
+    "summary": "YouTube developers relied heavily on AI to craft narratives out of massive datasets, like uncovering patterns in your viewing history. They also tried to not make it feel creepy.",
+    "source": "Wired AI",
+    "author": "Reece Rogers",
+    "feed": "Wired AI",
+    "category": "Industry news",
+    "score": 5.92,
+    "published": "2026-12-01T14:00:00+00:00"
+  },
+  {
+    "title": "OpenAI says Apple is trying to crush its hardware ambitions",
+    "url": "https://arstechnica.com/tech-policy/2026/11/openai-says-apple-is-trying-to-crush-its-hardware-ambitions",
+    "summary": "The former AI partners are trading accusations as they prepare to compete in hardware.",
+    "source": "Ars Technica AI",
+    "author": "Tim Bradshaw, Financial Times",
+    "feed": "Ars Technica AI",
+    "category": "Enterprise & work",
+    "score": 5.64,
+    "published": "2026-11-30T14:40:03+00:00"
+  },
+  {
+    "title": "Google expands its tools for publishers as search traffic dries up",
+    "url": "https://techcrunch.com/2026/12/01/google-expands-its-tools-for-publishers-as-search-traffic-dries-up",
+    "summary": "Google is expanding its \u2018Favorites\u2019 feature and publisher profiles, while introducing more detailed analytics for AI Search traffic.",
+    "source": "TechCrunch AI",
+    "author": "Sarah Perez",
+    "feed": "TechCrunch AI",
+    "category": "Industry news",
+    "score": 5.15,
+    "published": "2026-12-01T16:01:24+00:00"
+  },
+  {
+    "title": "Google reportedly plans to \u2018fundamentally shift\u2019 Search with AI",
+    "url": "https://www.theverge.com/tech/1048395/google-ai-search-roadmap-report",
+    "summary": "Google plans to turn Search into a \"personal knowledge agent\" that knows your interests and can take action on your behalf, according to a report from Business Insider.",
+    "source": "The Verge AI",
+    "author": "Emma Roth",
+    "feed": "The Verge AI",
+    "category": "Industry news",
+    "score": 5.0,
+    "published": "2026-12-01T20:45:10+00:00"
+  },
+  {
+    "title": "February's Steam Next Fest is canceled as Valve is swamped by AI slop",
+    "url": "https://arstechnica.com/gaming/2026/11/valve-cancels-its-next-steam-next-fest-amid-a-glut-of-ai-aided-demos",
+    "summary": "Platform review process can't keep up with \"the recent substantial increase in games.\"",
+    "source": "Ars Technica AI",
+    "author": "Kyle Orland",
+    "feed": "Ars Technica AI",
+    "category": "Industry news",
+    "score": 4.74,
+    "published": "2026-11-30T22:19:21+00:00"
+  },
+  {
+    "title": "OpenAI echoes Anthropic\u2019s call to pace AI, minus the details",
+    "url": "https://techcrunch.com/2026/11/30/openai-echoes-anthropics-call-to-pace-ai-minus-the-details",
+    "summary": "A few hours after Anthropic's Dario Amodei proposed laws to pace AI, OpenAI's Sam Altman and Greg Brockman called for limits on superintelligence but offered no government role or enforcement.",
+    "source": "TechCrunch AI",
+    "author": "Rebecca Bellan",
+    "feed": "TechCrunch AI",
+    "category": "Policy & legal",
+    "score": 4.52,
+    "published": "2026-11-30T21:17:40+00:00"
+  },
+  {
+    "title": "AI learns from us. How can we learn from AI?",
+    "url": "https://www.technologyreview.com/2026/11/30/1149877/ai-learns-from-us-how-can-we-learn-from-ai",
+    "summary": "\u201cIs data failing us?\u201d That was the question AI reporter Grace Huckins set out to answer in their award-winning book proposal, which explored how AI was fundamentally changing science.",
+    "source": "MIT Technology Review",
+    "author": "Grace Huckins",
+    "feed": "MIT Technology Review",
+    "category": "Industry news",
+    "score": 4.39,
+    "published": "2026-11-30T10:00:00+00:00"
+  },
+  {
+    "title": "AI Has So Many Problems. Local AI Might Solve Them All",
+    "url": "https://www.wired.com/story/ai-has-so-many-problems-local-ai-might-solve-them-all",
+    "summary": "Sick of worrying about hacks and privacy breaches and everything else bedeviling modern AI? Run your models locally instead\u2014free of corporate control.",
+    "source": "Wired AI",
+    "author": "Anthony Lydgate",
+    "feed": "Wired AI",
+    "category": "Industry news",
+    "score": 3.97,
+    "published": "2026-12-02T11:00:00+00:00"
+  },
+  {
+    "title": "Read Jensen Huang\u2019s opening remarks to Congress: \u2018I made serious mistakes\u2019",
+    "url": "https://www.theverge.com/tech/1048093/nvidia-jensen-huang-opening-remarks-congress",
+    "summary": "Nvidia CEO Jensen Huang says he \"did not believe\" Alice Huang was a spy or a Chinese asset during his \"interactions\" with her.",
+    "source": "The Verge AI",
+    "author": "Emma Roth",
+    "feed": "The Verge AI",
+    "category": "Policy & legal",
+    "score": 3.94,
+    "published": "2026-12-01T15:21:28+00:00"
+  },
+  {
+    "title": "Anthropic delays AI model training to address safety, \"self improvement\" concerns",
+    "url": "https://arstechnica.com/ai/2026/11/anthropic-delays-ai-model-training-to-address-safety-self-improvement-concerns",
+    "summary": "And a new 14-day waiting period is meant to impose a \"speed limit\" on AI \"self-improvement.\"",
+    "source": "Ars Technica AI",
+    "author": "Kyle Orland",
+    "feed": "Ars Technica AI",
+    "category": "Industry news",
+    "score": 3.48,
+    "published": "2026-11-30T17:22:08+00:00"
+  },
+  {
+    "title": "Muse Charm launches this week, and it\u2019s going on sale today",
+    "url": "https://www.theverge.com/tech/1037317/meta-muse-charm-ai-agent-gadget-price-release-date",
+    "summary": "Meta has revealed that its Muse Charm AI gadget costs $299 and that you can order one right now by asking your Muse AI agent. It will launch in Meta's stores on Thursday, according to Bloomberg.",
+    "source": "The Verge AI",
+    "author": "Jay Peters",
+    "feed": "The Verge AI",
+    "category": "Launches & products",
+    "score": 3.36,
+    "published": "2026-12-01T17:34:13+00:00"
+  },
+  {
+    "title": "\u2018Like Being Friends With Your Drug Dealer\u2019: Inside AA for AI",
+    "url": "https://www.wired.com/story/like-being-friends-with-your-drug-dealer-inside-aa-for-ai",
+    "summary": "Experts say a new wave of AI addicts is turning to the 12-step program to break their addiction to Claude and ChatGPT. But how to stay sober in a world increasingly built around the technology?",
+    "source": "Wired AI",
+    "author": "Sam Cunningham",
+    "feed": "Wired AI",
+    "category": "Industry news",
+    "score": 3.35,
+    "published": "2026-11-30T07:00:00+00:00"
   }
 ]
