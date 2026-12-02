@@ -30,11 +30,26 @@ color:var(--ink);padding:6px 13px;border-radius:999px;cursor:pointer}
 .filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .filters button[aria-pressed="true"] span{color:inherit;opacity:.7}
 .list{list-style:none;margin:0;padding:0}
-.item{display:grid;grid-template-columns:150px 1fr;gap:6px 28px;padding:22px 0;border-top:1px solid var(--line)}
+.item{display:grid;grid-template-columns:150px 1fr;gap:6px 28px;padding:18px 0;border-top:1px solid var(--line);cursor:pointer}
 .side{display:flex;flex-direction:column;gap:2px}
 .src{font-size:14px;font-weight:600}
 .date{font-size:13px;color:var(--muted)}
-.item h2{font-family:var(--display);font-weight:600;font-size:20px;line-height:1.25;margin:0 0 6px;text-wrap:pretty}
+.item h2{font-family:var(--display);font-weight:600;font-size:20px;line-height:1.25;margin:0;text-wrap:pretty}
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.toggle{flex:none;display:grid;place-items:center;width:36px;height:36px;margin-top:-5px;padding:0;
+border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer}
+.toggle:hover{border-color:var(--ink)}
+.toggle svg{transition:transform .2s ease}
+.toggle[aria-expanded="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.panel{padding-top:12px}
+.panel-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.more{font-size:14px;font-weight:600;color:var(--accent);text-underline-offset:3px}
+.list-tools{display:flex;justify-content:flex-end;margin:0 0 4px}
+.expand-all{font:inherit;font-size:14px;color:var(--muted);background:none;border:0;padding:8px 0;
+text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.expand-all:hover{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.toggle svg{transition:none}}
 .item h2 a:hover{text-decoration:underline;text-underline-offset:3px}
 .item p{margin:0 0 10px;color:var(--muted);max-width:64ch}
 .weeks{list-style:none;margin:0;padding:0}

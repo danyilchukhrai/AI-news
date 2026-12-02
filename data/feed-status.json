@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-02T13:38:01+00:00",
+  "checked": "2026-12-02T14:17:44+00:00",
   "feeds": [
     {
       "name": "TechCrunch AI",
@@ -68,7 +68,7 @@
       "name": "Google News",
       "ok": true,
       "error": null,
-      "items": 64,
+      "items": 33,
       "last_7_days": 3
     }
   ]
