@@ -17,6 +17,21 @@ color:var(--muted);font-size:14px;margin-bottom:56px}
 .download{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--accent);
 text-decoration:none;border:1px solid var(--accent);border-radius:999px;padding:5px 13px}
 .download:hover{background:var(--accent-soft)}
+button.download{font-family:inherit;background:none;cursor:pointer}
+button.download:disabled{opacity:.6;cursor:progress}
+.upload-panel{margin:-32px 0 44px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface);max-width:64ch}
+.upload-panel p{margin:0}
+.upload-panel p+*{margin-top:12px}
+.upload-panel a{color:var(--accent);font-weight:600;text-underline-offset:3px}
+.upload-form{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.upload-form label{width:100%;font-size:14px;font-weight:600}
+.upload-form input{flex:1 1 240px;min-width:0;font:inherit;font-size:15px;padding:8px 12px;border:1px solid var(--line);
+border-radius:8px;background:var(--bg);color:var(--ink)}
+.upload-go{font:inherit;font-size:14px;font-weight:600;padding:9px 16px;border:0;border-radius:999px;background:var(--accent);
+color:var(--surface);cursor:pointer}
+.upload-note{font-size:14px;color:var(--muted)}
+.linkish{font:inherit;font-size:14px;color:var(--muted);background:none;border:0;padding:0;text-decoration:underline;
+text-underline-offset:3px;cursor:pointer}
 .weeks .download{font-family:var(--body);font-size:14px;font-weight:600}
 .weeks .info{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .lead{margin-bottom:64px}
