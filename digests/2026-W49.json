@@ -8,6 +8,8 @@
     "feed": "CNBC",
     "category": "Chips & infrastructure",
     "score": 13.84,
+    "words": null,
+    "length_from": null,
     "published": "2026-12-01T23:53:46+00:00"
   },
   {
@@ -19,6 +21,8 @@
     "feed": "SiliconANGLE",
     "category": "Enterprise & work",
     "score": 13.77,
+    "words": 644,
+    "length_from": "page metadata",
     "published": "2026-12-01T18:15:33+00:00"
   },
   {
@@ -30,6 +34,8 @@
     "feed": "SiliconANGLE",
     "category": "Enterprise & work",
     "score": 13.05,
+    "words": 635,
+    "length_from": "page metadata",
     "published": "2026-12-02T01:11:36+00:00"
   },
   {
@@ -41,6 +47,8 @@
     "feed": "SiliconANGLE",
     "category": "Industry news",
     "score": 12.79,
+    "words": 521,
+    "length_from": "page metadata",
     "published": "2026-12-01T19:44:51+00:00"
   },
   {
@@ -51,7 +59,9 @@
     "author": "Jagmeet Singh",
     "feed": "TechCrunch AI",
     "category": "Enterprise & work",
-    "score": 12.2,
+    "score": 12.19,
+    "words": 478,
+    "length_from": "page metadata",
     "published": "2026-12-02T13:01:50+00:00"
   },
   {
@@ -63,7 +73,35 @@
     "feed": "SiliconANGLE",
     "category": "Enterprise & work",
     "score": 12.04,
+    "words": 593,
+    "length_from": "page metadata",
     "published": "2026-12-02T00:09:21+00:00"
+  },
+  {
+    "title": "Startup altspark launches an affordable AI context layer for businesses without data teams",
+    "url": "https://siliconangle.com/2026/12/01/startup-altspark-launches-an-affordable-ai-context-layer-for-businesses-without-data-teams",
+    "summary": "Pittsburgh-based startup altspark Inc. today launched a hosted data integration and context platform that lets small and midsized businesses ground artificial intelligence tools in their corporate data without hiring specialized engineers.",
+    "source": "SiliconANGLE",
+    "author": "Paul Gillin",
+    "feed": "SiliconANGLE",
+    "category": "Launches & products",
+    "score": 11.93,
+    "words": 530,
+    "length_from": "page metadata",
+    "published": "2026-12-01T14:56:15+00:00"
+  },
+  {
+    "title": "Netomi launches Agentic Digital Experience Studio to adapt websites to each customer",
+    "url": "https://siliconangle.com/2026/12/01/netomi-launches-agentic-digital-experience-studio-to-adapt-websites-to-each-customer",
+    "summary": "Agentic customer experience startup Netomi Inc.",
+    "source": "SiliconANGLE",
+    "author": "Duncan Riley",
+    "feed": "SiliconANGLE",
+    "category": "Launches & products",
+    "score": 11.92,
+    "words": 645,
+    "length_from": "page metadata",
+    "published": "2026-12-01T14:00:26+00:00"
   },
   {
     "title": "AI rollup startup Aries Global lands $500M in nondilutive funding from General Catalyst",
@@ -74,7 +112,22 @@
     "feed": "TechCrunch AI",
     "category": "Funding & deals",
     "score": 11.85,
+    "words": 422,
+    "length_from": "page metadata",
     "published": "2026-12-01T08:00:00+00:00"
+  },
+  {
+    "title": "Nvidia develops GPU system for space that will launch next year with SpaceX",
+    "url": "https://www.cnbc.com/2026/12/01/nvidia-kyber-galaxy-spacex-space.html",
+    "summary": "Nvidia's Kyber Galaxy technology will launch into space next year with SpaceX, Nvidia said.",
+    "source": "CNBC",
+    "author": "",
+    "feed": "CNBC",
+    "category": "Chips & infrastructure",
+    "score": 11.71,
+    "words": null,
+    "length_from": null,
+    "published": "2026-12-01T13:12:22+00:00"
   },
   {
     "title": "Nvidia reveals AI servers designed for SpaceX satellites that will launch next year",
@@ -85,7 +138,48 @@
     "feed": "The Verge AI",
     "category": "Chips & infrastructure",
     "score": 11.33,
+    "words": 200,
+    "length_from": "page metadata",
     "published": "2026-12-01T14:55:32+00:00"
+  },
+  {
+    "title": "Nvidia strengthens AI chip export controls as Jensen Huang heads to Congress",
+    "url": "https://www.cnbc.com/2026/11/30/nvidia-ai-chip-export-controls-jensen-huang.html",
+    "summary": "Nvidia is expanding security safeguards for AI chips as scrutiny grows over Chinese access.",
+    "source": "CNBC",
+    "author": "",
+    "feed": "CNBC",
+    "category": "Policy & legal",
+    "score": 11.06,
+    "words": null,
+    "length_from": null,
+    "published": "2026-11-30T16:01:13+00:00"
+  },
+  {
+    "title": "Jensen Huang admitted that Nvidia chips had been diverted to China, lawmakers say",
+    "url": "https://www.cnbc.com/2026/12/02/jensen-huang-nvidia-chips-china-testimony.html",
+    "summary": "In remarks ahead of the hearing, Huang said Nvidia had not sold restricted chips to \"any customer it believed was diverting or would divert chips to China.\"",
+    "source": "CNBC",
+    "author": "",
+    "feed": "CNBC",
+    "category": "Chips & infrastructure",
+    "score": 10.99,
+    "words": null,
+    "length_from": null,
+    "published": "2026-12-02T12:30:11+00:00"
+  },
+  {
+    "title": "Nvidia Tightens Chip Controls With Chief Compliance Officer and Tracking Software",
+    "url": "https://www.nytimes.com/2026/11/30/business/nvidia-compliance-officer-chips.html",
+    "summary": "The chip maker will hire a chief compliance officer and begin requiring overseas chip buyers to track the location of its technology.",
+    "source": "The New York Times",
+    "author": "Tripp Mickle",
+    "feed": "The New York Times",
+    "category": "Chips & infrastructure",
+    "score": 10.66,
+    "words": null,
+    "length_from": null,
+    "published": "2026-11-30T16:08:48+00:00"
   },
   {
     "title": "Amazon Angles to Take On Nvidia With Its Own AI Chip Business",
@@ -96,6 +190,8 @@
     "feed": "Google News",
     "category": "Chips & infrastructure",
     "score": 10.04,
+    "words": null,
+    "length_from": null,
     "published": "2026-11-29T22:00:05+00:00"
   },
   {
@@ -107,6 +203,8 @@
     "feed": "TechCrunch AI",
     "category": "Enterprise & work",
     "score": 8.98,
+    "words": 704,
+    "length_from": "page metadata",
     "published": "2026-12-01T18:59:25+00:00"
   },
   {
@@ -118,6 +216,8 @@
     "feed": "TechCrunch AI",
     "category": "Chips & infrastructure",
     "score": 8.81,
+    "words": 782,
+    "length_from": "page metadata",
     "published": "2026-12-01T21:31:12+00:00"
   },
   {
@@ -128,19 +228,10 @@
     "author": "Julie Bort",
     "feed": "TechCrunch AI",
     "category": "Launches & products",
-    "score": 8.77,
+    "score": 8.76,
+    "words": 681,
+    "length_from": "page metadata",
     "published": "2026-12-01T17:45:00+00:00"
-  },
-  {
-    "title": "An Actual End-to-End Encrypted AI Chatbot Has Arrived\u2014Sort Of",
-    "url": "https://www.wired.com/story/bel-zero-end-to-end-encrypted-llm-research-preview",
-    "summary": "Bel-0, the first large language model to offer so-called fully homomorphic encryption, is comically slow and has limited capabilities. It also may represent a new way forward for fully private AI tools.",
-    "source": "Wired AI",
-    "author": "Andy Greenberg",
-    "feed": "Wired AI",
-    "category": "Industry news",
-    "score": 8.56,
-    "published": "2026-11-30T08:00:00+00:00"
   },
   {
     "title": "Huang defends China chip strategy, denies national security violations",
@@ -150,7 +241,9 @@
     "author": "Rebecca Bellan",
     "feed": "TechCrunch AI",
     "category": "Chips & infrastructure",
-    "score": 8.54,
+    "score": 8.53,
+    "words": 429,
+    "length_from": "page metadata",
     "published": "2026-12-01T15:10:22+00:00"
   },
   {
@@ -162,6 +255,8 @@
     "feed": "The Verge AI",
     "category": "Industry news",
     "score": 7.74,
+    "words": 856,
+    "length_from": "page metadata",
     "published": "2026-11-30T23:06:28+00:00"
   },
   {
@@ -173,6 +268,8 @@
     "feed": "TechCrunch AI",
     "category": "Funding & deals",
     "score": 7.32,
+    "words": 851,
+    "length_from": "page metadata",
     "published": "2026-12-01T14:00:00+00:00"
   },
   {
@@ -184,6 +281,8 @@
     "feed": "TechCrunch AI",
     "category": "Policy & legal",
     "score": 7.01,
+    "words": 393,
+    "length_from": "page metadata",
     "published": "2026-12-01T21:21:29+00:00"
   },
   {
@@ -195,18 +294,9 @@
     "feed": "Ars Technica AI",
     "category": "Industry news",
     "score": 6.91,
+    "words": 509,
+    "length_from": "page text",
     "published": "2026-11-30T20:13:36+00:00"
-  },
-  {
-    "title": "YouTube Used AI to Make Your Year-End Recap Extremely Personal",
-    "url": "https://www.wired.com/story/youtube-year-end-recaps-generative-ai",
-    "summary": "YouTube developers relied heavily on AI to craft narratives out of massive datasets, like uncovering patterns in your viewing history. They also tried to not make it feel creepy.",
-    "source": "Wired AI",
-    "author": "Reece Rogers",
-    "feed": "Wired AI",
-    "category": "Industry news",
-    "score": 5.92,
-    "published": "2026-12-01T14:00:00+00:00"
   },
   {
     "title": "OpenAI says Apple is trying to crush its hardware ambitions",
@@ -217,6 +307,8 @@
     "feed": "Ars Technica AI",
     "category": "Enterprise & work",
     "score": 5.64,
+    "words": 454,
+    "length_from": "page text",
     "published": "2026-11-30T14:40:03+00:00"
   },
   {
@@ -227,7 +319,9 @@
     "author": "Sarah Perez",
     "feed": "TechCrunch AI",
     "category": "Industry news",
-    "score": 5.15,
+    "score": 5.14,
+    "words": 537,
+    "length_from": "page metadata",
     "published": "2026-12-01T16:01:24+00:00"
   },
   {
@@ -239,6 +333,8 @@
     "feed": "The Verge AI",
     "category": "Industry news",
     "score": 5.0,
+    "words": 259,
+    "length_from": "page metadata",
     "published": "2026-12-01T20:45:10+00:00"
   },
   {
@@ -250,6 +346,8 @@
     "feed": "Ars Technica AI",
     "category": "Industry news",
     "score": 4.73,
+    "words": 521,
+    "length_from": "page text",
     "published": "2026-11-30T22:19:21+00:00"
   },
   {
@@ -261,40 +359,9 @@
     "feed": "TechCrunch AI",
     "category": "Policy & legal",
     "score": 4.52,
+    "words": 368,
+    "length_from": "page metadata",
     "published": "2026-11-30T21:17:40+00:00"
-  },
-  {
-    "title": "AI learns from us. How can we learn from AI?",
-    "url": "https://www.technologyreview.com/2026/11/30/1149877/ai-learns-from-us-how-can-we-learn-from-ai",
-    "summary": "\u201cIs data failing us?\u201d That was the question AI reporter Grace Huckins set out to answer in their award-winning book proposal, which explored how AI was fundamentally changing science.",
-    "source": "MIT Technology Review",
-    "author": "Grace Huckins",
-    "feed": "MIT Technology Review",
-    "category": "Industry news",
-    "score": 4.39,
-    "published": "2026-11-30T10:00:00+00:00"
-  },
-  {
-    "title": "AI Has So Many Problems. Local AI Might Solve Them All",
-    "url": "https://www.wired.com/story/ai-has-so-many-problems-local-ai-might-solve-them-all",
-    "summary": "Sick of worrying about hacks and privacy breaches and everything else bedeviling modern AI? Run your models locally instead\u2014free of corporate control.",
-    "source": "Wired AI",
-    "author": "Anthony Lydgate",
-    "feed": "Wired AI",
-    "category": "Industry news",
-    "score": 3.97,
-    "published": "2026-12-02T11:00:00+00:00"
-  },
-  {
-    "title": "Read Jensen Huang\u2019s opening remarks to Congress: \u2018I made serious mistakes\u2019",
-    "url": "https://www.theverge.com/tech/1048093/nvidia-jensen-huang-opening-remarks-congress",
-    "summary": "Nvidia CEO Jensen Huang says he \"did not believe\" Alice Huang was a spy or a Chinese asset during his \"interactions\" with her.",
-    "source": "The Verge AI",
-    "author": "Emma Roth",
-    "feed": "The Verge AI",
-    "category": "Policy & legal",
-    "score": 3.94,
-    "published": "2026-12-01T15:21:28+00:00"
   },
   {
     "title": "Anthropic delays AI model training to address safety, \"self improvement\" concerns",
@@ -304,7 +371,9 @@
     "author": "Kyle Orland",
     "feed": "Ars Technica AI",
     "category": "Industry news",
-    "score": 3.48,
+    "score": 3.47,
+    "words": 715,
+    "length_from": "page text",
     "published": "2026-11-30T17:22:08+00:00"
   },
   {
@@ -316,17 +385,8 @@
     "feed": "The Verge AI",
     "category": "Launches & products",
     "score": 3.36,
+    "words": 190,
+    "length_from": "page metadata",
     "published": "2026-12-01T17:34:13+00:00"
-  },
-  {
-    "title": "\u2018Like Being Friends With Your Drug Dealer\u2019: Inside AA for AI",
-    "url": "https://www.wired.com/story/like-being-friends-with-your-drug-dealer-inside-aa-for-ai",
-    "summary": "Experts say a new wave of AI addicts is turning to the 12-step program to break their addiction to Claude and ChatGPT. But how to stay sober in a world increasingly built around the technology?",
-    "source": "Wired AI",
-    "author": "Sam Cunningham",
-    "feed": "Wired AI",
-    "category": "Industry news",
-    "score": 3.35,
-    "published": "2026-11-30T07:00:00+00:00"
   }
 ]
