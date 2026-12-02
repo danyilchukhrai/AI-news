@@ -23,6 +23,7 @@ import sys
 import time
 import webbrowser
 import xml.etree.ElementTree as ET
+import zipfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -454,7 +455,12 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px 20px;flex-wrap:wrap;
 color:var(--muted);font-size:14px;margin-bottom:56px}
 .brand{color:var(--ink);font-family:var(--display);font-size:19px;font-weight:700;text-decoration:none}
-.top nav{display:flex;gap:18px}
+.top nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.download{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--accent);
+text-decoration:none;border:1px solid var(--accent);border-radius:999px;padding:5px 13px}
+.download:hover{background:var(--accent-soft)}
+.weeks .download{font-family:var(--body);font-size:14px;font-weight:600}
+.weeks .info{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .lead{margin-bottom:64px}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:14px;color:var(--muted)}
 .lead h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,5.4vw,50px);line-height:1.06;
@@ -536,6 +542,47 @@ CHEVRON = ('<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">'
            'stroke-linecap="round" stroke-linejoin="round"/></svg>')
 
 
+# --------------------------------------------------------------------------
+# Weekly zip: one text file per story (title, link, details, publisher's summary)
+# --------------------------------------------------------------------------
+def zip_name(week: str) -> str:
+    return f"ai-news-{week}.zip"
+
+
+def story_text(a: dict) -> str:
+    lines = [
+        f"Title: {a['title']}",
+        f"Link: {a['url']}",
+        f"Source: {a['source']}",
+        f"Published: {a['published_dt']:%b} {a['published_dt'].day}, {a['published_dt'].year}",
+        f"Topic: {a['category']}",
+    ]
+    if read_time(a):
+        lines.append(f"Reading time: {read_time(a)}")
+    lines += ["", "Summary:", a["summary"] or "The publisher didn't include a summary. Open the link to read the article."]
+    return "\n".join(lines) + "\n"
+
+
+def write_zip(path: Path, week: str, picks: list[dict]) -> None:
+    year, num = week.split("-W")
+    monday = datetime.fromisocalendar(int(year), int(num), 1)
+    stamp = (monday.year, monday.month, monday.day, 0, 0, 0)  # fixed date: same stories give the same file
+    tmp = path.with_name(path.name + ".tmp")
+    with zipfile.ZipFile(tmp, "w") as z:
+        for n, a in enumerate(picks, 1):
+            name = re.sub(r"[^a-z0-9]+", "-", a["title"].lower())[:60].strip("-") or "story"
+            info = zipfile.ZipInfo(f"ai-news-{week}/{n:02d}-{name}.txt", date_time=stamp)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            z.writestr(info, story_text(a).encode("utf-8"))
+    tmp.replace(path)
+
+
+DOWNLOAD_ICON = ('<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8m0 0L4.5 7M8 10.5 '
+                 '11.5 7M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
+                 'stroke-linejoin="round"/></svg>')
+
+
 def esc(s: str) -> str:
     return html.escape(s or "", quote=True)
 
@@ -573,8 +620,10 @@ def page(title: str, body: str, script: str = "") -> str:
 
 
 def render_week(week: str, picks: list[dict], n_sources: int, built: datetime) -> str:
+    download = (f'<a class="download" href="{zip_name(week)}" download>{DOWNLOAD_ICON}Download this week (.zip)</a>'
+                if picks else "")
     top = (f'<header class="top"><a class="brand" href="index.html">AI software news</a>'
-           f'<nav><span>{esc(week_label(week))}</span><a href="weeks.html">All weeks</a></nav></header>')
+           f'<nav><span>{esc(week_label(week))}</span><a href="weeks.html">All weeks</a>{download}</nav></header>')
     if not picks:
         body = top + '<p class="empty">No stories matched this week. Check the feed list in feeds.json and run the app again.</p>'
         return page(f"AI software news, {week_label(week)}", body)
@@ -620,7 +669,7 @@ def render_week(week: str, picks: list[dict], n_sources: int, built: datetime) -
     return page(f"AI software news, {week_label(week)}", body, FILTER_JS)
 
 
-def render_archive(con) -> str:
+def render_archive(con, out: Path) -> str:
     weeks = con.execute("""
         SELECT p.week, COUNT(*) AS n, MIN(a.published) AS lo, MAX(a.published) AS hi
         FROM picks p JOIN articles a ON a.id = p.article_id
@@ -631,8 +680,10 @@ def render_archive(con) -> str:
     rows = []
     for w in weeks:
         span = date_range([datetime.fromisoformat(w["lo"]), datetime.fromisoformat(w["hi"])])
+        zip_link = (f'<a class="download" href="{zip_name(w["week"])}" download>{DOWNLOAD_ICON}Download (.zip)</a>'
+                    if (out / zip_name(w["week"])).exists() else "")
         rows.append(f'<li><a href="{esc(w["week"])}.html">{esc(week_label(w["week"]))}</a>'
-                    f'<span class="date">{w["n"]} stories, {span}</span></li>')
+                    f'<span class="info"><span class="date">{w["n"]} stories, {span}</span>{zip_link}</span></li>')
     return page("AI software news", top + f'<ul class="weeks">{"".join(rows)}</ul>')
 
 
@@ -783,6 +834,8 @@ def main(argv: list[str] | None = None) -> int:
     for i, a in enumerate(picks, 1):
         print(f"{i:>3}. [{a['source']}] {a['title']}")
 
+    if picks:
+        write_zip(out / zip_name(week), week, picks)
     week_file = out / f"{week}.html"
     week_file.write_text(render_week(week, picks, len(ok), now), encoding="utf-8")
     status_file = (Path(args.db) if args.db else out / "news.db").parent / "feed-status.json"
@@ -793,8 +846,9 @@ def main(argv: list[str] | None = None) -> int:
                                     "words", "length_from")}
          | {"published": a["published_dt"].isoformat()} for a in picks], indent=2), encoding="utf-8")
     (out / "index.html").write_text(render_week(week, picks, len(ok), now), encoding="utf-8")  # latest week
-    (out / "weeks.html").write_text(render_archive(con), encoding="utf-8")
-    print(f"\nDigest:  {week_file}\nLatest:  {out / 'index.html'}\nArchive: {out / 'weeks.html'}")
+    (out / "weeks.html").write_text(render_archive(con, out), encoding="utf-8")
+    print(f"\nDigest:  {week_file}\nLatest:  {out / 'index.html'}\nArchive: {out / 'weeks.html'}"
+          + (f"\nZip:     {out / zip_name(week)}" if picks else ""))
 
     if args.open:
         webbrowser.open(week_file.resolve().as_uri())

@@ -18,6 +18,7 @@ The app fetches the feeds, picks this week's stories, and opens the digest. File
 - `weeks.html` lists every week
 - `2026-W49.html` is the digest for that week, kept as an archive
 - `2026-W49.json` is the same stories as data, if you want to use them in another app
+- `ai-news-2026-W49.zip` holds the same week as text files, one per story, with the title, link, source, date, topic, reading time and the publisher's summary. The "Download this week (.zip)" button on the page and the links on `weeks.html` download it
 - `news.db` remembers what was already picked, so stories never repeat across weeks
 
 Running it again in the same week only tops the digest up to 30; it never adds duplicates.
