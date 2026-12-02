@@ -54,13 +54,14 @@ Everything common is in `feeds.json`:
 - `days`: how far back to look (7)
 - `max_per_source`: limit per outlet, so one site can't fill the whole digest (8)
 - `min_score`: raise it for stricter filtering, lower it for more stories
+- `max_words`: the longest article to include (1000 words, about a 4-minute read). Lower it for shorter news; set it to 0 to allow any length
 - `feeds`: add or remove any RSS or Atom feed; set `"enabled": false` to pause one; add `"max_items": 6` to a feed to limit how many stories it can contribute (used for Google News, which mixes in many small sites)
 - `allowed_sources` (on the Google News feed): only these outlets are used from Google News. It is set to US news outlets, so the digest only contains news from the USA; add or remove names to change that
 - `blocked_sources`: outlets that are never used, such as press-release sites
 
 Changes to `feeds.json` apply to the current week on the next run: earlier picks that no longer match are removed and replaced.
 
-Sponsored or paid posts are skipped automatically, and market-research press releases ("market to reach $X billion at Y% CAGR") are filtered out.
+Long reads are skipped: articles over `max_words`, plus features, essays, opinion pieces, reviews, podcasts and newsletters. Each story shows its reading time when its length is known. Sponsored or paid posts are skipped automatically, and market-research press releases ("market to reach $X billion at Y% CAGR") are filtered out.
 
 To change which topics count as "AI software industry", edit the word lists near the top of `news_app.py` (`AI_RE`, `INDUSTRY_RE`, `NOISE_RE`, and `CATEGORIES`).
 

@@ -78,6 +78,22 @@ SPONSORED_RE = re.compile(r"sponsored|partner content|paid (?:post|content)|bran
                           r"|technology review insights", re.I)
 SPONSORED_TITLE_RE = re.compile(r"^sponsored\b|[\[(]sponsored[\])]", re.I)
 
+# Long reads are skipped: features, essays, opinion, reviews, podcasts, newsletters, and anything
+# longer than max_words (feeds.json). These patterns spot the obvious ones without a word count.
+LONGFORM_CATEGORY_RE = re.compile(
+    r"\b(?:features?|long ?reads?|longform|opinions?|op-?eds?|essays?|reviews?|podcasts?|interviews?"
+    r"|big story|backchannel|magazine|newsletters?|columns?|deep dives?|explainers?|ideas)\b", re.I)
+LONGFORM_URL_RE = re.compile(
+    r"/(?:features?|longform|long-reads?|opinion|op-ed|reviews?|podcasts?|magazine|interactive|newsletters?)/", re.I)
+LONGFORM_TITLE_RE = re.compile(
+    r"^(?:the download\b|opinion\b|review\b|podcast\b|interview\b|q&a\b)|(?:^|: )inside\b|week in review"
+    r"|this week in\b|everything (?:we know|you need to know)|\bdeep dive\b|\bexplained\b|\bpodcast:", re.I)
+WORDCOUNT_RE = re.compile(r'"wordCount"\s*:\s*"?(\d+)', re.I)
+ARTICLE_RE = re.compile(r"<article\b[^>]*>(.*?)</article>", re.S | re.I)
+PARAGRAPH_RE = re.compile(r"<p\b[^>]*>(.*?)</p>", re.S | re.I)
+SCRIPT_RE = re.compile(r"<(script|style)\b.*?</\1>", re.S | re.I)
+WORDS_PER_MINUTE = 230
+
 # First match wins, title checked before summary.
 CATEGORIES = [
     ("Funding & deals", rx([r"funding", r"rais(?:es|ed)", r"series [a-f]", r"valuations?",
@@ -210,12 +226,12 @@ def item_link(el) -> str:
     return hrefs[0] if hrefs else ""
 
 
-def fetch(url: str, timeout: int = 20, retries: int = 2) -> bytes:
+FEED_ACCEPT = "application/rss+xml, application/atom+xml, application/xml;q=0.9, */*;q=0.8"
+
+
+def fetch(url: str, timeout: int = 20, retries: int = 2, accept: str = FEED_ACCEPT) -> bytes:
     for attempt in range(retries + 1):
-        req = Request(url, headers={
-            "User-Agent": USER_AGENT,
-            "Accept": "application/rss+xml, application/atom+xml, application/xml;q=0.9, */*;q=0.8",
-        })
+        req = Request(url, headers={"User-Agent": USER_AGENT, "Accept": accept})
         try:
             with urlopen(req, timeout=timeout) as resp:
                 return resp.read()
@@ -261,6 +277,7 @@ def parse_feed(data: bytes, feed_name: str) -> list[dict]:
         summary = shorten(clean(child_text(el, "description", "summary", "encoded", "content")))
         if jaccard(tokens(summary), tokens(title + " " + source)) > 0.6:
             summary = ""  # summary only repeats the headline
+        full_text = clean(child_text(el, "encoded", "content"))
         items.append({
             "title": title,
             "url": norm_url(link),
@@ -268,9 +285,58 @@ def parse_feed(data: bytes, feed_name: str) -> list[dict]:
             "source": source,
             "author": author,
             "feed": feed_name,
+            "categories": categories,
+            "feed_words": len(full_text.split()),
             "published_dt": parse_date(child_text(el, "pubdate", "published", "updated", "date", "issued")),
         })
     return items
+
+
+# --------------------------------------------------------------------------
+# Article length
+# --------------------------------------------------------------------------
+def is_longform(a: dict) -> bool:
+    return bool(LONGFORM_CATEGORY_RE.search(a.get("categories") or "")
+                or LONGFORM_URL_RE.search(urlsplit(a["url"]).path)
+                or LONGFORM_TITLE_RE.search(a["title"]))
+
+
+def article_text_words(page: str) -> int:
+    page = SCRIPT_RE.sub(" ", page)
+    best = 0
+    for block in ARTICLE_RE.findall(page):
+        best = max(best, sum(len(clean(p).split()) for p in PARAGRAPH_RE.findall(block)))
+    return best
+
+
+def measure(a: dict) -> tuple[int | None, str | None]:
+    """Word count of an article: from the page's metadata, the page's text, or the feed's full text."""
+    words, source = None, None
+    if "news.google." not in a["url"]:  # Google News links are redirects, not the article
+        try:
+            page = fetch(a["url"], timeout=15, retries=0, accept="text/html,*/*;q=0.8")
+            page = page[:4_000_000].decode("utf-8", errors="replace")
+            m = WORDCOUNT_RE.search(page)
+            if m and int(m.group(1)) >= 50:
+                return int(m.group(1)), "page metadata"
+            w = article_text_words(page)
+            if w >= 100:
+                words, source = w, "page text"
+        except Exception:
+            pass  # unknown length: the article is kept
+    fw = a.get("feed_words") or 0
+    if fw >= 150 and fw > (words or 0):
+        words, source = fw, "feed text"
+    return words, source
+
+
+def too_long(a: dict, max_words: int) -> bool:
+    return is_longform(a) or bool(a.get("words") and a["words"] > max_words)
+
+
+def read_time(a: dict) -> str:
+    words = a.get("words")
+    return f"{max(1, round(words / WORDS_PER_MINUTE))} min read" if words else ""
 
 
 # --------------------------------------------------------------------------
@@ -350,9 +416,9 @@ def open_db(path: Path) -> sqlite3.Connection:
     con = sqlite3.connect(path)
     con.row_factory = sqlite3.Row
     con.executescript(SCHEMA)
-    for column in ("author", "feed"):
+    for column, kind in (("author", "TEXT"), ("feed", "TEXT"), ("words", "INTEGER"), ("length_from", "TEXT")):
         try:
-            con.execute(f"ALTER TABLE articles ADD COLUMN {column} TEXT")
+            con.execute(f"ALTER TABLE articles ADD COLUMN {column} {kind}")
         except sqlite3.OperationalError:
             pass  # already there
     return con
@@ -478,8 +544,9 @@ def render_week(week: str, picks: list[dict], n_sources: int, built: datetime) -
 
     lead, rest = picks[0], picks[1:]
     lead_summary = f"<p>{esc(lead['summary'])}</p>" if lead["summary"] else ""
+    lead_minutes = ", " + read_time(lead) if read_time(lead) else ""
     lead_html = (f'<article class="lead"><div class="meta"><span class="tag">{esc(lead["category"])}</span>'
-                 f'<span>{esc(lead["source"])}, {day(lead["published_dt"])}</span></div>'
+                 f'<span>{esc(lead["source"])}, {day(lead["published_dt"])}{lead_minutes}</span></div>'
                  f'<h1><a href="{esc(lead["url"])}" target="_blank" rel="noopener">{esc(lead["title"])}</a></h1>'
                  f"{lead_summary}</article>")
 
@@ -494,10 +561,11 @@ def render_week(week: str, picks: list[dict], n_sources: int, built: datetime) -
     rows = []
     for a in rest:
         summary = f"<p>{esc(a['summary'])}</p>" if a["summary"] else ""
+        minutes = f'<span class="date">{read_time(a)}</span>' if read_time(a) else ""
         rows.append(
             f'<li class="item" data-cat="{slug(a["category"])}">'
             f'<div class="side"><span class="src">{esc(a["source"])}</span>'
-            f'<span class="date">{day(a["published_dt"])}</span></div>'
+            f'<span class="date">{day(a["published_dt"])}</span>{minutes}</div>'
             f'<div><h2><a href="{esc(a["url"])}" target="_blank" rel="noopener">{esc(a["title"])}</a></h2>'
             f'{summary}<span class="tag">{esc(a["category"])}</span></div></li>')
 
@@ -546,6 +614,7 @@ def main(argv: list[str] | None = None) -> int:
     days = args.days or cfg.get("days", 7)
     max_per_source = cfg.get("max_per_source", 8)
     min_score = cfg.get("min_score", 2.0)
+    max_words = cfg.get("max_words", 1000)  # 0 turns the length limit off
     feeds = [f for f in cfg["feeds"] if f.get("enabled", True)]
     blocked = [b.lower() for b in cfg.get("blocked_sources", [])]
     feed_caps = {f["name"]: f["max_items"] for f in feeds if "max_items" in f}
@@ -618,17 +687,47 @@ def main(argv: list[str] | None = None) -> int:
     recent_titles = [r[0] for r in con.execute("""
         SELECT a.title FROM picks p JOIN articles a ON a.id = p.article_id
         WHERE p.week != ? AND a.published >= ?""", (week, (now - timedelta(days=21)).isoformat()))]
+    candidates = sorted(
+        (a for a in fresh.values() if a["score"] >= min_score and a["id"] not in used_before),
+        key=lambda a: (a["score"], a["published_dt"]), reverse=True)
     existing, dropped = [], []
     for a in load_week(con, week):
         keep = a.get("feed") in feed_names and source_ok(a) and (a["score"] or 0) >= min_score
         (existing if keep else dropped).append(a)
+
+    if max_words:  # short news only
+        to_check = existing + candidates[: limit * 3]
+        for a in existing:
+            if a["id"] in fresh:
+                a.setdefault("feed_words", fresh[a["id"]].get("feed_words"))
+                a.setdefault("categories", fresh[a["id"]].get("categories"))
+        stored = {r[0]: (r[1], r[2]) for r in con.execute(
+            "SELECT id, words, length_from FROM articles WHERE words IS NOT NULL")}
+        for a in to_check:
+            if a["id"] in stored:
+                a["words"], a["length_from"] = stored[a["id"]]
+        need = list({a["id"]: a for a in to_check if not a.get("words") and not is_longform(a)}.values())
+        if need:
+            print(f"Checking the length of {len(need)} articles...")
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                measured = {a["id"]: result for a, result in zip(need, pool.map(measure, need))}
+            for a in to_check:  # the same story can be both an earlier pick and a candidate
+                if a["id"] in measured:
+                    a["words"], a["length_from"] = measured[a["id"]]
+            with con:
+                con.executemany("UPDATE articles SET words = ?, length_from = ? WHERE id = ?",
+                                [(w, how, i) for i, (w, how) in measured.items() if w])
+        dropped += [a for a in existing if too_long(a, max_words)]
+        existing = [a for a in existing if not too_long(a, max_words)]
+        before = len(candidates)
+        candidates = [a for a in candidates if not too_long(a, max_words)]
+        print(f"Skipped {before - len(candidates)} long reads (over {max_words} words, or features, "
+              f"opinion, reviews, podcasts and newsletters)")
+
     if dropped:
         with con:
             con.executemany("DELETE FROM picks WHERE week = ? AND article_id = ?", [(week, a["id"]) for a in dropped])
         print(f"Removed {len(dropped)} earlier picks this week that no longer match feeds.json")
-    candidates = sorted(
-        (a for a in fresh.values() if a["score"] >= min_score and a["id"] not in used_before),
-        key=lambda a: (a["score"], a["published_dt"]), reverse=True)
     print(f"Stories from the last {days} days: {len(fresh)}, about the AI software industry: {len(candidates)}")
 
     picks = select(candidates, existing, limit, max_per_source, recent_titles, feed_caps)
@@ -647,7 +746,8 @@ def main(argv: list[str] | None = None) -> int:
     status_file.write_text(json.dumps({"checked": now.isoformat(timespec="seconds"), "feeds": report},
                                       indent=2), encoding="utf-8")
     (out / f"{week}.json").write_text(json.dumps(
-        [{k: a.get(k, "") for k in ("title", "url", "summary", "source", "author", "feed", "category", "score")}
+        [{k: a.get(k, "") for k in ("title", "url", "summary", "source", "author", "feed", "category", "score",
+                                    "words", "length_from")}
          | {"published": a["published_dt"].isoformat()} for a in picks], indent=2), encoding="utf-8")
     (out / "index.html").write_text(render_week(week, picks, len(ok), now), encoding="utf-8")  # latest week
     (out / "weeks.html").write_text(render_archive(con), encoding="utf-8")
