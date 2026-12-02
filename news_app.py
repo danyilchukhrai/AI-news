@@ -459,6 +459,21 @@ color:var(--muted);font-size:14px;margin-bottom:56px}
 .download{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--accent);
 text-decoration:none;border:1px solid var(--accent);border-radius:999px;padding:5px 13px}
 .download:hover{background:var(--accent-soft)}
+button.download{font-family:inherit;background:none;cursor:pointer}
+button.download:disabled{opacity:.6;cursor:progress}
+.upload-panel{margin:-32px 0 44px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface);max-width:64ch}
+.upload-panel p{margin:0}
+.upload-panel p+*{margin-top:12px}
+.upload-panel a{color:var(--accent);font-weight:600;text-underline-offset:3px}
+.upload-form{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.upload-form label{width:100%;font-size:14px;font-weight:600}
+.upload-form input{flex:1 1 240px;min-width:0;font:inherit;font-size:15px;padding:8px 12px;border:1px solid var(--line);
+border-radius:8px;background:var(--bg);color:var(--ink)}
+.upload-go{font:inherit;font-size:14px;font-weight:600;padding:9px 16px;border:0;border-radius:999px;background:var(--accent);
+color:var(--surface);cursor:pointer}
+.upload-note{font-size:14px;color:var(--muted)}
+.linkish{font:inherit;font-size:14px;color:var(--muted);background:none;border:0;padding:0;text-decoration:underline;
+text-underline-offset:3px;cursor:pointer}
 .weeks .download{font-family:var(--body);font-size:14px;font-weight:600}
 .weeks .info{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .lead{margin-bottom:64px}
@@ -536,6 +551,78 @@ if(all) all.addEventListener('click',()=>{
   toggles.forEach(t=>setOpen(t,open));
 });
 """
+
+UPLOAD_JS = """
+(()=>{
+const btn=document.getElementById('upload-btn'); if(!btn) return;
+const panel=document.getElementById('upload-panel');
+const {repo,workflow,week,label}=btn.dataset;
+const STORE='ai-news-archive-key';
+const api='https://api.github.com/repos/'+repo;
+const runsPage='https://github.com/'+repo+'/actions/workflows/'+workflow;
+const zipUrl='https://github.com/'+repo+'/blob/main/archive/ai-news-'+week+'-full-text.zip';
+const getKey=()=>{try{return localStorage.getItem(STORE)||'';}catch(e){return '';}};
+const setKey=v=>{try{v?localStorage.setItem(STORE,v):localStorage.removeItem(STORE);}catch(e){}};
+const el=(tag,attrs,text)=>{const n=document.createElement(tag);for(const k in attrs||{})n.setAttribute(k,attrs[k]);if(text)n.textContent=text;return n;};
+const link=(href,text)=>el('a',{href:href,target:'_blank',rel:'noopener'},text);
+const para=(...parts)=>{const p=el('p');p.append(...parts);return p;};
+const show=(...nodes)=>{panel.replaceChildren(...nodes);panel.hidden=false;};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let busy=false;
+const forget=()=>{const b=el('button',{type:'button',class:'linkish'},'Remove the saved key from this browser');
+  b.addEventListener('click',()=>{setKey('');show(para('The key was removed from this browser.'));});return b;};
+const retry=()=>{const b=el('button',{type:'button',class:'upload-go'},'Try again');b.addEventListener('click',upload);return b;};
+function askForKey(note){
+  const form=el('form',{class:'upload-form'});
+  const input=el('input',{id:'upload-key',type:'password',autocomplete:'off',spellcheck:'false',placeholder:'github_pat_…',required:''});
+  form.append(el('label',{for:'upload-key'},'GitHub key for '+repo),input,el('button',{type:'submit',class:'upload-go'},'Save key and upload'));
+  form.addEventListener('submit',e=>{e.preventDefault();const v=input.value.trim();if(v){setKey(v);upload();}});
+  show(para(note||('Upload the full articles for '+label+' to your private archive on GitHub. Paste your GitHub key once; it stays in this browser only.')),
+       form, para(el('span',{class:'upload-note'},'Or '),link(runsPage,'start the upload on GitHub'),el('span',{class:'upload-note'},' and click “Run workflow”.')));
+  input.focus();
+}
+const gh=(path,opts)=>fetch(api+path,Object.assign({},opts,{headers:{'Accept':'application/vnd.github+json',
+  'Authorization':'Bearer '+getKey(),'X-GitHub-Api-Version':'2022-11-28'}}));
+function refused(r){
+  if(r.status===401) return askForKey('GitHub didn’t accept the saved key. It may have expired. Paste a new key to continue.');
+  if(r.status===403||r.status===404) return askForKey('This key can’t start uploads in '+repo+'. Use a key for that repository with Actions set to “Read and write”.');
+  show(para('GitHub returned an error ('+r.status+'). Wait a minute, then try again.'),retry());
+}
+async function upload(){
+  if(busy) return; busy=true; btn.disabled=true;
+  try{
+    show(para('Starting the upload…'));
+    const started=Date.now();
+    let r=await gh('/actions/workflows/'+workflow+'/dispatches',{method:'POST',body:JSON.stringify({ref:'main',inputs:{week:week}})});
+    if(r.status!==204) return refused(r);
+    show(para('Uploading the full articles for '+label+'. This takes about a minute.'));
+    let run=null;
+    for(let i=0;i<60&&!(run&&run.status==='completed');i++){
+      await sleep(5000);
+      r=await gh('/actions/workflows/'+workflow+'/runs?event=workflow_dispatch&per_page=5');
+      if(!r.ok) return refused(r);
+      const runs=(await r.json()).workflow_runs||[];
+      run=runs.find(x=>Date.parse(x.created_at)>=started-60000)||null;
+    }
+    if(run&&run.status==='completed'&&run.conclusion==='success'){
+      show(para('Uploaded. The full articles for '+label+' are saved in your private archive.'),para(link(zipUrl,'Open the zip on GitHub')),forget());
+    }else if(run&&run.status==='completed'){
+      const where=String(run.html_url||'').startsWith('https://github.com/')?run.html_url:runsPage;
+      show(para('The upload didn’t finish.'),para(link(where,'See what happened on GitHub')),retry());
+    }else{
+      show(para('Still uploading. Check your archive on GitHub in a few minutes.'),para(link(runsPage,'Open the archive’s uploads on GitHub')));
+    }
+  }catch(e){
+    show(para('Couldn’t reach GitHub. Check your internet connection, then try again.'),retry());
+  }finally{busy=false;btn.disabled=false;}
+}
+btn.addEventListener('click',()=>{ if(busy) return; getKey()?upload():askForKey(); });
+})();
+"""
+
+UPLOAD_ICON = ('<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11V3m0 0L4.5 6.5M8 3l3.5 '
+               '3.5M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
+               'stroke-linejoin="round"/></svg>')
 
 CHEVRON = ('<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">'
            '<path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.8" '
@@ -619,11 +706,19 @@ def page(title: str, body: str, script: str = "") -> str:
             f'<body><div class="wrap">{body}</div>{js}</body></html>')
 
 
-def render_week(week: str, picks: list[dict], n_sources: int, built: datetime) -> str:
-    download = (f'<a class="download" href="{zip_name(week)}" download>{DOWNLOAD_ICON}Download this week (.zip)</a>'
-                if picks else "")
+def render_week(week: str, picks: list[dict], n_sources: int, built: datetime, archive: dict | None = None) -> str:
+    year, num = week.split("-W")
+    if picks and archive:
+        action = (f'<button type="button" class="download" id="upload-btn" data-repo="{esc(archive["repo"])}" '
+                  f'data-workflow="{esc(archive["workflow"])}" data-week="{esc(week)}" data-label="Week {int(num)}" '
+                  f'aria-controls="upload-panel">{UPLOAD_ICON}Upload to Git</button>')
+        panel = '<div class="upload-panel" id="upload-panel" hidden aria-live="polite"></div>'
+    else:
+        action = (f'<a class="download" href="{zip_name(week)}" download>{DOWNLOAD_ICON}Download this week (.zip)</a>'
+                  if picks else "")
+        panel = ""
     top = (f'<header class="top"><a class="brand" href="index.html">AI software news</a>'
-           f'<nav><span>{esc(week_label(week))}</span><a href="weeks.html">All weeks</a>{download}</nav></header>')
+           f'<nav><span>{esc(week_label(week))}</span><a href="weeks.html">All weeks</a>{action}</nav></header>{panel}')
     if not picks:
         body = top + '<p class="empty">No stories matched this week. Check the feed list in feeds.json and run the app again.</p>'
         return page(f"AI software news, {week_label(week)}", body)
@@ -666,7 +761,7 @@ def render_week(week: str, picks: list[dict], n_sources: int, built: datetime) -
     body = (top + lead_html + f'<ul class="filters" aria-label="Filter by topic">{"".join(buttons)}</ul>'
             + '<div class="list-tools"><button type="button" class="expand-all">Expand all</button></div>'
             + f'<ul class="list">{"".join(rows)}</ul>' + foot)
-    return page(f"AI software news, {week_label(week)}", body, FILTER_JS)
+    return page(f"AI software news, {week_label(week)}", body, FILTER_JS + (UPLOAD_JS if archive else ""))
 
 
 def render_archive(con, out: Path) -> str:
@@ -709,6 +804,7 @@ def main(argv: list[str] | None = None) -> int:
     max_per_source = cfg.get("max_per_source", 8)
     min_score = cfg.get("min_score", 2.0)
     max_words = cfg.get("max_words", 1000)  # 0 turns the length limit off
+    archive = cfg.get("archive")  # {"repo": "owner/name", "workflow": "file.yml"}: shows the Upload to Git button
     feeds = [f for f in cfg["feeds"] if f.get("enabled", True)]
     blocked = [b.lower() for b in cfg.get("blocked_sources", [])]
     feed_caps = {f["name"]: f["max_items"] for f in feeds if "max_items" in f}
@@ -837,7 +933,7 @@ def main(argv: list[str] | None = None) -> int:
     if picks:
         write_zip(out / zip_name(week), week, picks)
     week_file = out / f"{week}.html"
-    week_file.write_text(render_week(week, picks, len(ok), now), encoding="utf-8")
+    week_file.write_text(render_week(week, picks, len(ok), now, archive), encoding="utf-8")
     status_file = (Path(args.db) if args.db else out / "news.db").parent / "feed-status.json"
     status_file.write_text(json.dumps({"checked": now.isoformat(timespec="seconds"), "feeds": report},
                                       indent=2), encoding="utf-8")
@@ -845,7 +941,7 @@ def main(argv: list[str] | None = None) -> int:
         [{k: a.get(k, "") for k in ("title", "url", "summary", "source", "author", "feed", "category", "score",
                                     "words", "length_from")}
          | {"published": a["published_dt"].isoformat()} for a in picks], indent=2), encoding="utf-8")
-    (out / "index.html").write_text(render_week(week, picks, len(ok), now), encoding="utf-8")  # latest week
+    (out / "index.html").write_text(render_week(week, picks, len(ok), now, archive), encoding="utf-8")  # latest week
     (out / "weeks.html").write_text(render_archive(con, out), encoding="utf-8")
     print(f"\nDigest:  {week_file}\nLatest:  {out / 'index.html'}\nArchive: {out / 'weeks.html'}"
           + (f"\nZip:     {out / zip_name(week)}" if picks else ""))

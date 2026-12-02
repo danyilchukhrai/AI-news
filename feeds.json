@@ -4,6 +4,7 @@
   "max_per_source": 8,
   "min_score": 2.0,
   "max_words": 1000,
+  "archive": {"repo": "danyilchukhrai/AI-news-archive", "workflow": "full-text-archive.yml"},
   "feeds": [
     {"name": "TechCrunch AI", "url": "https://techcrunch.com/category/artificial-intelligence/feed/"},
     {"name": "VentureBeat AI", "url": "https://venturebeat.com/category/ai/feed/"},

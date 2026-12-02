@@ -18,7 +18,7 @@ The app fetches the feeds, picks this week's stories, and opens the digest. File
 - `weeks.html` lists every week
 - `2026-W49.html` is the digest for that week, kept as an archive
 - `2026-W49.json` is the same stories as data, if you want to use them in another app
-- `ai-news-2026-W49.zip` holds the same week as text files, one per story, with the title, link, source, date, topic, reading time and the publisher's summary. The "Download this week (.zip)" button on the page and the links on `weeks.html` download it
+- `ai-news-2026-W49.zip` holds the same week as text files, one per story, with the title, link, source, date, topic, reading time and the publisher's summary. The links on `weeks.html` download it
 - `news.db` remembers what was already picked, so stories never repeat across weeks
 
 Running it again in the same week only tops the digest up to 30; it never adds duplicates.
@@ -59,6 +59,7 @@ Everything common is in `feeds.json`:
 - `feeds`: add or remove any RSS or Atom feed; set `"enabled": false` to pause one; add `"max_items": 6` to a feed to limit how many stories it can contribute (used for Google News, which mixes in many small sites)
 - `allowed_sources` (on the Google News feed): only these outlets are used from Google News. It is set to US news outlets, so the digest only contains news from the USA; add or remove names to change that
 - `blocked_sources`: outlets that are never used, such as press-release sites
+- `archive`: your private full-text archive (`repo` and `workflow`). When it's set, the page shows an **Upload to Git** button that saves the week's full articles to that private repository. The first click asks for a GitHub key with access to only that repository and Actions set to "Read and write"; the key is kept in that browser only. Remove `archive` to show a "Download this week (.zip)" button instead
 
 Changes to `feeds.json` apply to the current week on the next run: earlier picks that no longer match are removed and replaced.
 
