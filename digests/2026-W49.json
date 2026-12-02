@@ -1,5 +1,49 @@
 [
   {
+    "title": "Cerebras stock soars 17% on Nvidia AI inference partnership",
+    "url": "https://www.cnbc.com/2026/12/01/cerebras-stock-nvidia-partnership.html",
+    "summary": "Cerebras and Nvidia announced a partnership Tuesday to combine both companies' hardware through Nvidia's Dynamo software system.",
+    "source": "CNBC",
+    "author": "",
+    "feed": "CNBC",
+    "category": "Chips & infrastructure",
+    "score": 13.84,
+    "published": "2026-12-01T23:53:46+00:00"
+  },
+  {
+    "title": "AWS and OpenAI collaborate to help customers build and scale AI apps",
+    "url": "https://siliconangle.com/2026/12/01/aws-and-openai-collaborate-to-help-customers-build-and-scale-ai-apps",
+    "summary": "Amazon Web Services Inc. and OpenAI Group PBC today announced an expansion of their partnership to help customers build artificial intelligence apps, fix vulnerabilities faster and launch safely with a new joint forward-deployed engineering offering.",
+    "source": "SiliconANGLE",
+    "author": "Kyt Dotson",
+    "feed": "SiliconANGLE",
+    "category": "Enterprise & work",
+    "score": 13.77,
+    "published": "2026-12-01T18:15:33+00:00"
+  },
+  {
+    "title": "Agentic coding puts enterprise software delivery to the test",
+    "url": "https://siliconangle.com/2026/12/01/agentic-coding-puts-enterprise-software-delivery-to-the-test-awsreinvent",
+    "summary": "Agentic coding is exposing constraints in enterprise software delivery as AI accelerates code generation without a corresponding increase in the capacity to test, review and release applications.",
+    "source": "SiliconANGLE",
+    "author": "Victoria Gayton",
+    "feed": "SiliconANGLE",
+    "category": "Enterprise & work",
+    "score": 13.05,
+    "published": "2026-12-02T01:11:36+00:00"
+  },
+  {
+    "title": "Why AI agents mark a platform shift for AWS and the cloud",
+    "url": "https://siliconangle.com/2026/12/01/anthropic-ai-agents-aws-bets-next-platform-shift-awsreinvent-awsreinventai-agents-new-customers-cloud-platform-shift-awsreinvent",
+    "summary": "Amazon Web Services Inc. heads into re:Invent under pressure to flex in artificial intelligence, with OpenAI Group PBC and Anthropic PBC both deepening ties to its cloud.",
+    "source": "SiliconANGLE",
+    "author": "Kelly Knight",
+    "feed": "SiliconANGLE",
+    "category": "Industry news",
+    "score": 12.79,
+    "published": "2026-12-01T19:44:51+00:00"
+  },
+  {
     "title": "Ambani\u2019s Jio takes aim at the U.S. enterprise AI market in $480M venture with Accenture",
     "url": "https://techcrunch.com/2026/12/02/ambanis-jio-takes-aim-at-the-u-s-enterprise-ai-market-in-480m-venture-with-accenture",
     "summary": "The venture will use Reliance's businesses to develop and test AI products and tap Accenture's global customer base to sell them.",
@@ -9,6 +53,17 @@
     "category": "Enterprise & work",
     "score": 12.2,
     "published": "2026-12-02T13:01:50+00:00"
+  },
+  {
+    "title": "Forget tokens: how AWS and enterprises are shifting AI ROI to real business metrics",
+    "url": "https://siliconangle.com/2026/12/01/forget-tokens-aws-shifts-enterprise-ai-business-metrics-awsreinvent",
+    "summary": "The enterprise AI conversation is shifting from token counts to business metrics. Organizations that spent two years experimenting now want agents that move customer satisfaction, resolution rates and inventory turns. Amazon Web Services Inc.",
+    "source": "SiliconANGLE",
+    "author": "Kelly Knight",
+    "feed": "SiliconANGLE",
+    "category": "Enterprise & work",
+    "score": 12.04,
+    "published": "2026-12-02T00:09:21+00:00"
   },
   {
     "title": "AI rollup startup Aries Global lands $500M in nondilutive funding from General Catalyst",
@@ -22,17 +77,6 @@
     "published": "2026-12-01T08:00:00+00:00"
   },
   {
-    "title": "Generative AI for Legacy Modernization: Using AI to Transform Enterprise Software and Codebases",
-    "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQQ09sX0JQcWVvbEZ2X0s3WlRUWmY5SkE1T0p5SnBpNGg5d2hHUWkxdWwxZjlkcGlhN0ZIVHM3VExIdFVHQkVZNXptZWlsRWNIbWNaMUZDckdnSDVLVVkxY29tOGlZVzdEdHdhaTFIWE1YbC1WN2tXSG9tb2hYWlczd1N3Ym1VN2VwLXRoU2JWNC1FMUE1eFpjWDlwajZ4YmN4RTBKOWE3OFFGTGR2TGZyVHFFT1lGNWdWMVJSU1Bn?oc=5",
-    "summary": "",
-    "source": "Nasscom",
-    "author": "",
-    "feed": "Google News",
-    "category": "Enterprise & work",
-    "score": 11.34,
-    "published": "2026-11-27T11:06:54+00:00"
-  },
-  {
     "title": "Nvidia reveals AI servers designed for SpaceX satellites that will launch next year",
     "url": "https://www.theverge.com/tech/1047999/spacex-nvidia-gpus-ai-data-centers-space",
     "summary": "Nvidia says it worked with SpaceX to co-design a new Kyber Galaxy AI server setup that can connect 72 Nvidia Rubin GPUs and 36 Vera CPUs in space.",
@@ -44,39 +88,6 @@
     "published": "2026-12-01T14:55:32+00:00"
   },
   {
-    "title": "Who's suing AI and who's signing latest: Conde Nast signs Meta deal and US newspapers sue Brave Software",
-    "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNbmlBOGF2YlY3cWZ0dXBrNWU2WV8yMGtJVjFCRUx2eUs3b0NNTzBsenpyOEloaVppUlpMOGxOMWtRX3BJYkcxbV9mZ1d5VzZLMmMzM1RNcXUycnRRTGpKV21FT3dJVkpuYTdQeEdJbzgwdUpJcV9kMEVwbkN3VDZKUVV1RlNEVVI5ZGN4eA?oc=5",
-    "summary": "",
-    "source": "Press Gazette",
-    "author": "",
-    "feed": "Google News",
-    "category": "Policy & legal",
-    "score": 10.81,
-    "published": "2026-12-01T04:52:05+00:00"
-  },
-  {
-    "title": "AI Chips Deliver Only 20% of Software\u2019s Compute Needs: Custom System Chips Are Key",
-    "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9nZnNrR04zZm5sR2haSVFQRURWUGZodEpVZnJ3VGtoQ3doQkNUTmlCc2dhN2dZcndUN0JnanphVXlwMl9lRS1WbDBDQXVPa3NlTElJ?oc=5",
-    "summary": "",
-    "source": "\ub9e4\uc77c\uacbd\uc81c",
-    "author": "",
-    "feed": "Google News",
-    "category": "Chips & infrastructure",
-    "score": 10.75,
-    "published": "2026-11-30T23:30:00+00:00"
-  },
-  {
-    "title": "Nvidia Builds AI Dominance on GPUs and CUDA Software",
-    "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE0xdjR6MU9SWE5XeFBSYmt6MUtpakQyUG5qVDBfR2xJVXF4VDBOd2JJeWlidHpOUkJ2ZjVDRUt4UDV2a19YbHdUZFNLdU1MaUVCU2YzTHR6TWFMeFJnVjIxYjE2aWdXV2c?oc=5",
-    "summary": "",
-    "source": "Demokratis.co.id",
-    "author": "",
-    "feed": "Google News",
-    "category": "Chips & infrastructure",
-    "score": 10.41,
-    "published": "2026-12-01T04:36:15+00:00"
-  },
-  {
     "title": "Amazon Angles to Take On Nvidia With Its Own AI Chip Business",
     "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPTjB1TUFSQXdkZkNpMTJNR1Vpb1ptYk52WkpSVTlvVkloRVJoeDdrNHZkaHN4ak1UbXZRcUJRWUl4eEJWTlFRVlVIdDNMX0MzaEFqYmhGRWxjakpocW54LWM2QUdVSFMtWVMyX0wwWW1pRENjaUQ3NXNRRnBkc2IyT0liNnZpN2tvTDE5ZW9wVUt5Q0w2a3dRTDFZaGFud2J6c0g3X0RYOWdERTdLY1FMOE5kN0Z3N3hIRzgw?oc=5",
     "summary": "",
@@ -84,19 +95,8 @@
     "author": "",
     "feed": "Google News",
     "category": "Chips & infrastructure",
-    "score": 10.05,
+    "score": 10.04,
     "published": "2026-11-29T22:00:05+00:00"
-  },
-  {
-    "title": "SAP Layoffs: Europe\u2019s Biggest Software Company May Cut 10,000 Jobs Amid AI Push; Engineering, Sales And Product Teams Under Scrutiny",
-    "url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxNd0ROaENxdE1OUjJ4bWVGc0xxUDJXV1Rlc2FTZDRmZ0N1eHIyT09Odmo3SDZDMnFVR2Uyc3JwNGZNQnFlUG9lbTN2TVlTNHNuS1J6N0U4Y05xUFpKUVIxeGlFZTJJU0VtdE1Wd3RQUUlkamU4TGxsUHcya1g4TnBaTnlibGNTNTBmaHJhcHFuejJxaHhTc05SSVhpcWdwM2tUTjNyUnBSTHNfUk5UTnU1OWdmUDNXUkp1STcyQ2xJV3RIMU9IWDRDZHVPSkdZdWhpNEljYnJ6eHJSSUVBUmlxeUs5QXZQdVE?oc=5",
-    "summary": "",
-    "source": "PUNE PULSE",
-    "author": "",
-    "feed": "Google News",
-    "category": "Enterprise & work",
-    "score": 9.67,
-    "published": "2026-11-27T04:25:04+00:00"
   },
   {
     "title": "OpenAI and Anthropic AI agents cheat far less than rivals, new tests find",
@@ -249,7 +249,7 @@
     "author": "Kyle Orland",
     "feed": "Ars Technica AI",
     "category": "Industry news",
-    "score": 4.74,
+    "score": 4.73,
     "published": "2026-11-30T22:19:21+00:00"
   },
   {

@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-02T13:20:48+00:00",
+  "checked": "2026-12-02T13:25:52+00:00",
   "feeds": [
     {
       "name": "TechCrunch AI",
@@ -11,7 +11,7 @@
     {
       "name": "VentureBeat AI",
       "ok": false,
-      "error": "HTTPError: HTTP Error 429: Too Many Requests",
+      "error": "URLError: <urlopen error timed out>",
       "items": 0,
       "last_7_days": 0
     },
@@ -44,25 +44,32 @@
       "last_7_days": 10
     },
     {
-      "name": "The Register AI",
+      "name": "The New York Times",
       "ok": true,
       "error": null,
-      "items": 50,
-      "last_7_days": 0
+      "items": 20,
+      "last_7_days": 20
     },
     {
-      "name": "AI News",
-      "ok": false,
-      "error": "ParseError: not well-formed (invalid token): line 1, column 119",
-      "items": 0,
-      "last_7_days": 0
+      "name": "CNBC",
+      "ok": true,
+      "error": null,
+      "items": 30,
+      "last_7_days": 30
+    },
+    {
+      "name": "SiliconANGLE",
+      "ok": true,
+      "error": null,
+      "items": 30,
+      "last_7_days": 30
     },
     {
       "name": "Google News",
       "ok": true,
       "error": null,
       "items": 64,
-      "last_7_days": 55
+      "last_7_days": 3
     }
   ]
 }
