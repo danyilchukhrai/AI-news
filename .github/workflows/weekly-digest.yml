@@ -1,0 +1,55 @@
+# Save this file in your repository as: .github/workflows/weekly-digest.yml
+name: Weekly AI news digest
+
+on:
+  schedule:
+    - cron: "0 7 * * 1"      # every Monday at 07:00 UTC
+  workflow_dispatch:          # adds a "Run workflow" button in the Actions tab
+  push:                       # rebuild when you change the app or the feed list
+    branches: [main]
+    paths:
+      - news_app.py
+      - feeds.json
+      - .github/workflows/weekly-digest.yml
+
+permissions:
+  contents: write             # save the weekly history back to the repository
+  pages: write                # publish to GitHub Pages
+  id-token: write
+
+concurrency:
+  group: weekly-digest
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Build this week's digest
+        run: python news_app.py --out digests --db data/news.db
+
+      - name: Save history to the repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add digests data
+          git diff --cached --quiet || git commit -m "Digest $(date -u +%G-W%V)"
+          git push
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: digests
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
