@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-02T14:17:44+00:00",
+  "checked": "2026-12-02T15:43:03+00:00",
   "feeds": [
     {
       "name": "TechCrunch AI",
@@ -11,7 +11,7 @@
     {
       "name": "VentureBeat AI",
       "ok": false,
-      "error": "HTTPError: HTTP Error 429: Too Many Requests",
+      "error": "URLError: <urlopen error [Errno 104] Connection reset by peer>",
       "items": 0,
       "last_7_days": 0
     },
@@ -68,7 +68,7 @@
       "name": "Google News",
       "ok": true,
       "error": null,
-      "items": 33,
+      "items": 34,
       "last_7_days": 3
     }
   ]

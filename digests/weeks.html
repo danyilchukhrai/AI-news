@@ -13,7 +13,12 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px 20px;flex-wrap:wrap;
 color:var(--muted);font-size:14px;margin-bottom:56px}
 .brand{color:var(--ink);font-family:var(--display);font-size:19px;font-weight:700;text-decoration:none}
-.top nav{display:flex;gap:18px}
+.top nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.download{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--accent);
+text-decoration:none;border:1px solid var(--accent);border-radius:999px;padding:5px 13px}
+.download:hover{background:var(--accent-soft)}
+.weeks .download{font-family:var(--body);font-size:14px;font-weight:600}
+.weeks .info{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .lead{margin-bottom:64px}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:14px;color:var(--muted)}
 .lead h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,5.4vw,50px);line-height:1.06;
@@ -60,4 +65,4 @@ text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .empty{font-size:18px;color:var(--muted)}
 [hidden]{display:none!important}
 @media (max-width:620px){.item{grid-template-columns:1fr}.side{flex-direction:row;gap:10px;align-items:baseline}}
-</style></head><body><div class="wrap"><header class="top"><a class="brand" href="index.html">AI software news</a><span>All weeks</span></header><ul class="weeks"><li><a href="2026-W49.html">Week 49, 2026</a><span class="date">30 stories, Nov 29 – Dec 2, 2026</span></li></ul></div></body></html>
+</style></head><body><div class="wrap"><header class="top"><a class="brand" href="index.html">AI software news</a><span>All weeks</span></header><ul class="weeks"><li><a href="2026-W49.html">Week 49, 2026</a><span class="info"><span class="date">30 stories, Nov 29 – Dec 2, 2026</span><a class="download" href="ai-news-2026-W49.zip" download><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8m0 0L4.5 7M8 10.5 11.5 7M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Download (.zip)</a></span></li></ul></div></body></html>
