@@ -1,0 +1,589 @@
+#!/usr/bin/env python3
+"""
+AI software industry news: a weekly digest of short news stories.
+
+Pulls RSS/Atom feeds, keeps stories about the AI software industry,
+picks the best N (default 30) for the week, and writes an HTML page.
+
+Standard library only (Python 3.9+). No API keys needed.
+
+    python news_app.py            # build this week's digest
+    python news_app.py --open     # build it and open it in your browser
+    python news_app.py --help     # all options
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import html
+import json
+import re
+import sqlite3
+import sys
+import webbrowser
+import xml.etree.ElementTree as ET
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from urllib.request import Request, urlopen
+
+HERE = Path(__file__).resolve().parent
+USER_AGENT = "Mozilla/5.0 (compatible; AINewsDigest/1.0)"
+
+
+# --------------------------------------------------------------------------
+# Keyword rules: edit these to change what counts as "AI software industry"
+# --------------------------------------------------------------------------
+def rx(words: list[str]) -> re.Pattern:
+    return re.compile(r"\b(?:" + "|".join(words) + r")\b", re.I)
+
+
+AI_RE = rx([
+    r"ai", r"artificial intelligence", r"gen ?ai", r"generative", r"llms?",
+    r"large language models?", r"machine learning", r"foundation models?",
+    r"agentic", r"ai agents?", r"chatbots?", r"openai", r"anthropic", r"chatgpt",
+    r"claude", r"gemini", r"copilot", r"mistral", r"deepmind", r"hugging ?face",
+    r"perplexity", r"xai", r"grok", r"llama", r"deepseek", r"cohere", r"nvidia",
+])
+
+INDUSTRY_RE = rx([
+    r"software", r"startups?", r"enterprises?", r"saas", r"platforms?",
+    r"launch(?:es|ed|ing)?", r"releas(?:e|es|ed|ing)", r"unveil(?:s|ed)?",
+    r"rolls? out", r"funding", r"rais(?:es|ed|ing)", r"series [a-f]",
+    r"valuations?", r"acqui(?:re|res|red|sition|sitions)", r"mergers?",
+    r"partner(?:s|ship|ships)?", r"revenue", r"ipo", r"investors?", r"investment",
+    r"customers?", r"developers?", r"apis?", r"pricing", r"subscriptions?",
+    r"market", r"earnings", r"layoffs?", r"hir(?:es|ed|ing)", r"ceo",
+    r"products?", r"tools?", r"cloud", r"b2b", r"deals?", r"contracts?",
+    r"regulat\w*", r"lawsuits?", r"sues?", r"antitrust", r"data cent(?:er|re)s?",
+    r"chips?", r"gpus?", r"compan(?:y|ies)", r"business(?:es)?", r"industry",
+])
+
+# Shopping posts and other noise get pushed down.
+NOISE_RE = rx([
+    r"promo codes?", r"coupons?", r"discounts?", r"best deals?", r"on sale",
+    r"black friday", r"cyber monday", r"prime day", r"gift guide", r"horoscope",
+])
+
+# First match wins, title checked before summary.
+CATEGORIES = [
+    ("Funding & deals", rx([r"funding", r"rais(?:es|ed)", r"series [a-f]", r"valuations?",
+                            r"valued at", r"acqui(?:re|res|red|sition)", r"mergers?", r"ipo",
+                            r"investors?", r"invests?", r"buys?"])),
+    ("Policy & legal", rx([r"regulat\w*", r"laws?", r"lawsuits?", r"sues?", r"sued", r"courts?",
+                           r"copyright", r"ftc", r"antitrust", r"ai act", r"polic(?:y|ies)",
+                           r"governments?", r"bans?", r"export controls?", r"senate",
+                           r"congress"])),
+    ("Chips & infrastructure", rx([r"chips?", r"gpus?", r"data cent(?:er|re)s?",
+                                   r"semiconductors?", r"compute", r"infrastructure",
+                                   r"nvidia", r"tpus?", r"servers?"])),
+    ("Launches & products", rx([r"launch(?:es|ed)?", r"unveil(?:s|ed)?", r"releas(?:e|es|ed)",
+                                r"introduc(?:es|ed)", r"rolls? out", r"debuts?",
+                                r"announc(?:es|ed)", r"new models?", r"updates?"])),
+    ("Enterprise & work", rx([r"enterprises?", r"customers?", r"adopt\w*", r"deploy\w*",
+                              r"workers?", r"jobs?", r"layoffs?", r"workforce", r"businesses",
+                              r"saas", r"partner(?:s|ship|ships)?"])),
+    ("Research & models", rx([r"research\w*", r"stud(?:y|ies)", r"benchmarks?", r"papers?",
+                              r"open[- ]source", r"open[- ]weights?", r"reasoning",
+                              r"scientists?"])),
+]
+DEFAULT_CATEGORY = "Industry news"
+
+STOPWORDS = set("the a an and or of to in on for with at by from as is are was be its it this that "
+                "new how why what after over into about says said will can has have".split())
+
+
+# --------------------------------------------------------------------------
+# Text helpers
+# --------------------------------------------------------------------------
+TAG_RE = re.compile(r"<[^>]+>")
+CTRL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+BOILER_RE = re.compile(
+    r"(The post .*? appeared first on .*$)|(Continue reading.*$)|(Read more.*$)|(Read the full.*$)"
+    r"|(\[(?:…|\.\.\.|&#8230;)\])", re.I)
+TRACKING_RE = re.compile(r"^(utm_|fbclid$|gclid$|mc_|cmpid$|ocid$|ref$|source$)", re.I)
+
+
+def clean(text: str) -> str:
+    text = html.unescape(text or "")
+    text = TAG_RE.sub(" ", text)
+    text = html.unescape(text)  # some feeds escape twice
+    text = TAG_RE.sub(" ", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def shorten(text: str, limit: int = 260) -> str:
+    text = BOILER_RE.sub("", text).strip()
+    if len(text) <= limit:
+        return text
+    out = ""
+    for sentence in re.split(r"(?<=[.!?])\s+", text):
+        if len(out) + len(sentence) + 1 > limit:
+            break
+        out = (out + " " + sentence).strip()
+    return out or text[:limit].rsplit(" ", 1)[0] + "…"
+
+
+def tokens(text: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z0-9]+", text.lower()) if len(w) > 2 and w not in STOPWORDS}
+
+
+def jaccard(a: set, b: set) -> float:
+    return len(a & b) / len(a | b) if a and b else 0.0
+
+
+def norm_url(url: str) -> str:
+    p = urlsplit(url.strip())
+    query = [(k, v) for k, v in parse_qsl(p.query, keep_blank_values=True) if not TRACKING_RE.match(k)]
+    return urlunsplit((p.scheme.lower(), p.netloc.lower(), p.path.rstrip("/") or "/", urlencode(query), ""))
+
+
+def parse_date(value: str) -> datetime | None:
+    if not value:
+        return None
+    value = value.strip()
+    try:
+        d = parsedate_to_datetime(value)
+    except (TypeError, ValueError, IndexError):
+        try:
+            d = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=timezone.utc)
+    return d.astimezone(timezone.utc)
+
+
+# --------------------------------------------------------------------------
+# Feed fetching and parsing (RSS 2.0 and Atom)
+# --------------------------------------------------------------------------
+def local(tag) -> str:
+    return tag.rsplit("}", 1)[-1].lower() if isinstance(tag, str) else ""
+
+
+def child_text(el, *names: str) -> str:
+    found = {}
+    for c in el:
+        n = local(c.tag)
+        if n not in found and (c.text or "").strip():
+            found[n] = c.text.strip()
+    for n in names:  # priority order
+        if n in found:
+            return found[n]
+    return ""
+
+
+def item_link(el) -> str:
+    hrefs = []
+    for c in el:
+        if local(c.tag) != "link":
+            continue
+        if (c.text or "").strip():
+            return c.text.strip()
+        href = c.get("href")
+        if href and c.get("rel", "alternate") == "alternate":
+            return href
+        if href:
+            hrefs.append(href)
+    guid = child_text(el, "guid", "id")
+    if guid.startswith("http"):
+        return guid
+    return hrefs[0] if hrefs else ""
+
+
+def fetch(url: str, timeout: int = 20) -> bytes:
+    req = Request(url, headers={
+        "User-Agent": USER_AGENT,
+        "Accept": "application/rss+xml, application/atom+xml, application/xml;q=0.9, */*;q=0.8",
+    })
+    with urlopen(req, timeout=timeout) as resp:
+        return resp.read()
+
+
+def parse_feed(data: bytes, feed_name: str) -> list[dict]:
+    try:
+        root = ET.fromstring(data)
+    except ET.ParseError:
+        text = CTRL_RE.sub("", data.decode("utf-8", errors="replace"))
+        text = re.sub(r"^\s*<\?xml[^>]*\?>", "", text)
+        root = ET.fromstring(text)
+
+    items = []
+    for el in root.iter():
+        if local(el.tag) not in ("item", "entry"):
+            continue
+        title = clean(child_text(el, "title"))
+        link = item_link(el)
+        if not title or not link.startswith(("http://", "https://")):
+            continue
+        source = feed_name
+        for c in el:  # Google News style: <source>Outlet name</source>
+            if local(c.tag) == "source" and (c.text or "").strip():
+                source = c.text.strip()
+                if title.endswith(" - " + source):
+                    title = title[: -len(source) - 3].strip()
+        summary = shorten(clean(child_text(el, "description", "summary", "encoded", "content")))
+        if jaccard(tokens(summary), tokens(title + " " + source)) > 0.6:
+            summary = ""  # summary only repeats the headline
+        items.append({
+            "title": title,
+            "url": norm_url(link),
+            "summary": summary,
+            "source": source,
+            "published_dt": parse_date(child_text(el, "pubdate", "published", "updated", "date", "issued")),
+        })
+    return items
+
+
+# --------------------------------------------------------------------------
+# Scoring and selection
+# --------------------------------------------------------------------------
+def score(a: dict, now: datetime, days: int) -> float:
+    title, summary = a["title"], a["summary"]
+    ai = 2 * len(AI_RE.findall(title)) + len(AI_RE.findall(summary))
+    if ai == 0:
+        return 0.0
+    industry = 2 * len(INDUSTRY_RE.findall(title)) + len(INDUSTRY_RE.findall(summary))
+    noise = len(NOISE_RE.findall(title + " " + summary))
+    age_days = max(0.0, (now - a["published_dt"]).total_seconds() / 86400)
+    fresh = max(0.0, 1 - age_days / days) * 2
+    value = min(ai, 6) + min(industry, 6) * 1.2 + fresh - noise * 4
+    if industry == 0:
+        value -= 3
+    if a.get("undated"):
+        value -= 1
+    return round(value, 2)
+
+
+def categorize(a: dict) -> str:
+    for text in (a["title"], a["summary"]):
+        for name, pattern in CATEGORIES:
+            if pattern.search(text):
+                return name
+    return DEFAULT_CATEGORY
+
+
+def select(candidates: list[dict], existing: list[dict], limit: int, max_per_source: int,
+           recent_titles: list[str] = ()) -> list[dict]:
+    picked = list(existing)
+    seen_ids = {a["id"] for a in picked}
+    # Compare against this week's picks and recent weeks' picks, so a story
+    # covered by a second outlet a few days later is not repeated.
+    title_sets = [tokens(t) for t in recent_titles] + [tokens(a["title"]) for a in picked]
+    per_source = Counter(a["source"] for a in picked)
+
+    for enforce_cap in (True, False):  # second pass relaxes the per-source cap
+        for a in candidates:
+            if len(picked) >= limit:
+                return picked
+            if a["id"] in seen_ids:
+                continue
+            if enforce_cap and per_source[a["source"]] >= max_per_source:
+                continue
+            t = tokens(a["title"])
+            if any(jaccard(t, other) >= 0.5 for other in title_sets):
+                continue  # same story from another outlet
+            picked.append(a)
+            seen_ids.add(a["id"])
+            title_sets.append(t)
+            per_source[a["source"]] += 1
+    return picked
+
+
+# --------------------------------------------------------------------------
+# Storage
+# --------------------------------------------------------------------------
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS articles(
+  id TEXT PRIMARY KEY, url TEXT NOT NULL, title TEXT NOT NULL, summary TEXT,
+  source TEXT, published TEXT, fetched TEXT, category TEXT, score REAL);
+CREATE TABLE IF NOT EXISTS picks(
+  week TEXT NOT NULL, article_id TEXT NOT NULL, PRIMARY KEY(week, article_id));
+"""
+
+
+def open_db(path: Path) -> sqlite3.Connection:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    con = sqlite3.connect(path)
+    con.row_factory = sqlite3.Row
+    con.executescript(SCHEMA)
+    return con
+
+
+def row_to_article(r: sqlite3.Row) -> dict:
+    a = dict(r)
+    a["published_dt"] = datetime.fromisoformat(a["published"])
+    return a
+
+
+def load_week(con, week: str) -> list[dict]:
+    rows = con.execute(
+        "SELECT a.* FROM picks p JOIN articles a ON a.id = p.article_id WHERE p.week = ?", (week,))
+    return [row_to_article(r) for r in rows]
+
+
+# --------------------------------------------------------------------------
+# HTML output
+# --------------------------------------------------------------------------
+CSS = """
+:root{--bg:#F2F4F1;--surface:#FFFFFF;--ink:#16201C;--muted:#59645F;--line:#D7DDD8;
+--accent:#1E6B57;--accent-soft:#DCEBE4;
+--display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+--body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#111714;--surface:#18201C;--ink:#E6ECE8;
+--muted:#98A49E;--line:#29332E;--accent:#7ACAB2;--accent-soft:#1F3A31;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body)}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.wrap{max-width:780px;margin:0 auto;padding:36px 20px 80px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px 20px;flex-wrap:wrap;
+color:var(--muted);font-size:14px;margin-bottom:56px}
+.brand{color:var(--ink);font-family:var(--display);font-size:19px;font-weight:700;text-decoration:none}
+.top nav{display:flex;gap:18px}
+.lead{margin-bottom:64px}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:14px;color:var(--muted)}
+.lead h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,5.4vw,50px);line-height:1.06;
+letter-spacing:-.018em;margin:14px 0 18px;text-wrap:balance}
+.lead h1 a,.item h2 a{text-decoration:none}
+.lead h1 a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.lead p{font-size:19px;line-height:1.5;margin:0;max-width:60ch}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px;
+background:var(--accent-soft);color:var(--accent)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:0;list-style:none}
+.filters button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);
+color:var(--ink);padding:6px 13px;border-radius:999px;cursor:pointer}
+.filters button span{color:var(--muted);margin-left:4px}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filters button[aria-pressed="true"] span{color:inherit;opacity:.7}
+.list{list-style:none;margin:0;padding:0}
+.item{display:grid;grid-template-columns:150px 1fr;gap:6px 28px;padding:22px 0;border-top:1px solid var(--line)}
+.side{display:flex;flex-direction:column;gap:2px}
+.src{font-size:14px;font-weight:600}
+.date{font-size:13px;color:var(--muted)}
+.item h2{font-family:var(--display);font-weight:600;font-size:20px;line-height:1.25;margin:0 0 6px;text-wrap:pretty}
+.item h2 a:hover{text-decoration:underline;text-underline-offset:3px}
+.item p{margin:0 0 10px;color:var(--muted);max-width:64ch}
+.weeks{list-style:none;margin:0;padding:0}
+.weeks li{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 0;border-top:1px solid var(--line)}
+.weeks a{font-family:var(--display);font-size:22px;font-weight:600;text-decoration:none}
+.weeks a:hover{text-decoration:underline;text-underline-offset:4px}
+.foot{margin-top:48px;font-size:13px;color:var(--muted)}
+.empty{font-size:18px;color:var(--muted)}
+[hidden]{display:none!important}
+@media (max-width:620px){.item{grid-template-columns:1fr}.side{flex-direction:row;gap:10px;align-items:baseline}}
+"""
+
+FILTER_JS = """
+const buttons=[...document.querySelectorAll('.filters button')];
+const items=[...document.querySelectorAll('.list .item')];
+buttons.forEach(b=>b.addEventListener('click',()=>{
+  const cat=b.dataset.cat;
+  buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  items.forEach(i=>{i.hidden=cat!=='all'&&i.dataset.cat!==cat;});
+}));
+"""
+
+
+def esc(s: str) -> str:
+    return html.escape(s or "", quote=True)
+
+
+def slug(s: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+
+
+def day(d: datetime) -> str:
+    return f"{d:%b} {d.day}"
+
+
+def date_range(dates: list[datetime]) -> str:
+    lo, hi = min(dates), max(dates)
+    if lo.date() == hi.date():
+        return f"{day(hi)}, {hi.year}"
+    return f"{day(lo)} – {day(hi)}, {hi.year}"
+
+
+def week_label(week: str) -> str:
+    year, num = week.split("-W")
+    return f"Week {int(num)}, {year}"
+
+
+def page(title: str, body: str, script: str = "") -> str:
+    fonts = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
+             '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+             '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:'
+             'opsz,wght@12..96,500;12..96,600;12..96,700&display=swap">')
+    js = f"<script>{script}</script>" if script else ""
+    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
+            f'<meta name="viewport" content="width=device-width, initial-scale=1">'
+            f"<title>{esc(title)}</title>{fonts}<style>{CSS}</style></head>"
+            f'<body><div class="wrap">{body}</div>{js}</body></html>')
+
+
+def render_week(week: str, picks: list[dict], n_sources: int, built: datetime) -> str:
+    top = (f'<header class="top"><a class="brand" href="index.html">AI software news</a>'
+           f'<nav><span>{esc(week_label(week))}</span><a href="weeks.html">All weeks</a></nav></header>')
+    if not picks:
+        body = top + '<p class="empty">No stories matched this week. Check the feed list in feeds.json and run the app again.</p>'
+        return page(f"AI software news, {week_label(week)}", body)
+
+    lead, rest = picks[0], picks[1:]
+    lead_summary = f"<p>{esc(lead['summary'])}</p>" if lead["summary"] else ""
+    lead_html = (f'<article class="lead"><div class="meta"><span class="tag">{esc(lead["category"])}</span>'
+                 f'<span>{esc(lead["source"])}, {day(lead["published_dt"])}</span></div>'
+                 f'<h1><a href="{esc(lead["url"])}" target="_blank" rel="noopener">{esc(lead["title"])}</a></h1>'
+                 f"{lead_summary}</article>")
+
+    counts = Counter(a["category"] for a in rest)
+    buttons = ['<li><button type="button" data-cat="all" aria-pressed="true">All'
+               f"<span>{len(rest)}</span></button></li>"]
+    for name, _ in CATEGORIES + [(DEFAULT_CATEGORY, None)]:
+        if counts[name]:
+            buttons.append(f'<li><button type="button" data-cat="{slug(name)}" aria-pressed="false">'
+                           f"{esc(name)}<span>{counts[name]}</span></button></li>")
+
+    rows = []
+    for a in rest:
+        summary = f"<p>{esc(a['summary'])}</p>" if a["summary"] else ""
+        rows.append(
+            f'<li class="item" data-cat="{slug(a["category"])}">'
+            f'<div class="side"><span class="src">{esc(a["source"])}</span>'
+            f'<span class="date">{day(a["published_dt"])}</span></div>'
+            f'<div><h2><a href="{esc(a["url"])}" target="_blank" rel="noopener">{esc(a["title"])}</a></h2>'
+            f'{summary}<span class="tag">{esc(a["category"])}</span></div></li>')
+
+    span = date_range([a["published_dt"] for a in picks])
+    foot = (f'<p class="foot">{len(picks)} stories published {span}, chosen from {n_sources} feeds. '
+            f"Updated {day(built)}, {built:%H:%M} UTC.</p>")
+    body = (top + lead_html + f'<ul class="filters" aria-label="Filter by topic">{"".join(buttons)}</ul>'
+            + f'<ul class="list">{"".join(rows)}</ul>' + foot)
+    return page(f"AI software news, {week_label(week)}", body, FILTER_JS)
+
+
+def render_archive(con) -> str:
+    weeks = con.execute("""
+        SELECT p.week, COUNT(*) AS n, MIN(a.published) AS lo, MAX(a.published) AS hi
+        FROM picks p JOIN articles a ON a.id = p.article_id
+        GROUP BY p.week ORDER BY p.week DESC""").fetchall()
+    top = '<header class="top"><a class="brand" href="index.html">AI software news</a><span>All weeks</span></header>'
+    if not weeks:
+        return page("AI software news", top + '<p class="empty">No digests yet. Run news_app.py to build the first one.</p>')
+    rows = []
+    for w in weeks:
+        span = date_range([datetime.fromisoformat(w["lo"]), datetime.fromisoformat(w["hi"])])
+        rows.append(f'<li><a href="{esc(w["week"])}.html">{esc(week_label(w["week"]))}</a>'
+                    f'<span class="date">{w["n"]} stories, {span}</span></li>')
+    return page("AI software news", top + f'<ul class="weeks">{"".join(rows)}</ul>')
+
+
+# --------------------------------------------------------------------------
+# Main
+# --------------------------------------------------------------------------
+def main(argv: list[str] | None = None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")
+
+    ap = argparse.ArgumentParser(description="Build a weekly digest of AI software industry news.")
+    ap.add_argument("--feeds", default=str(HERE / "feeds.json"), help="feed list (default: feeds.json)")
+    ap.add_argument("--out", default=str(HERE / "digests"), help="output folder (default: digests/)")
+    ap.add_argument("--db", default=None, help="SQLite file (default: <out>/news.db)")
+    ap.add_argument("--limit", type=int, help="stories per week (default from feeds.json, else 30)")
+    ap.add_argument("--days", type=int, help="look back this many days (default 7)")
+    ap.add_argument("--open", action="store_true", help="open the digest in your browser when done")
+    args = ap.parse_args(argv)
+
+    cfg = json.loads(Path(args.feeds).read_text(encoding="utf-8"))
+    limit = args.limit or cfg.get("articles_per_week", 30)
+    days = args.days or cfg.get("days", 7)
+    max_per_source = cfg.get("max_per_source", 8)
+    min_score = cfg.get("min_score", 2.0)
+    feeds = [f for f in cfg["feeds"] if f.get("enabled", True)]
+
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    con = open_db(Path(args.db) if args.db else out / "news.db")
+
+    now = datetime.now(timezone.utc)
+    iso = now.isocalendar()
+    week = f"{iso[0]}-W{iso[1]:02d}"
+    print(f"AI software news, {week_label(week)}")
+    print(f"Fetching {len(feeds)} feeds...")
+
+    def work(feed):
+        try:
+            return feed, parse_feed(fetch(feed["url"]), feed["name"]), None
+        except Exception as e:  # one broken feed must not stop the rest
+            return feed, [], f"{type(e).__name__}: {e}"
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(work, feeds))
+
+    ok = [r for r in results if not r[2]]
+    print(f"  {len(ok)} feeds ok, {len(results) - len(ok)} failed")
+    for feed, _, err in results:
+        if err:
+            print(f"  ! {feed['name']}: {err[:140]}")
+
+    window_start = now - timedelta(days=days)
+    fresh: dict[str, dict] = {}
+    for _, items, _ in results:
+        for a in items:
+            if a["published_dt"] is None:
+                a["published_dt"], a["undated"] = now, True
+            if not (window_start <= a["published_dt"] <= now + timedelta(days=1)):
+                continue
+            a["id"] = hashlib.sha1(a["url"].encode()).hexdigest()[:16]
+            a["score"] = score(a, now, days)
+            a["category"] = categorize(a)
+            if a["id"] not in fresh or a["score"] > fresh[a["id"]]["score"]:
+                fresh[a["id"]] = a
+
+    with con:
+        con.executemany("""
+            INSERT INTO articles(id,url,title,summary,source,published,fetched,category,score)
+            VALUES(?,?,?,?,?,?,?,?,?)
+            ON CONFLICT(id) DO UPDATE SET title=excluded.title, summary=excluded.summary,
+              category=excluded.category, score=excluded.score""",
+            [(a["id"], a["url"], a["title"], a["summary"], a["source"], a["published_dt"].isoformat(),
+              now.isoformat(), a["category"], a["score"]) for a in fresh.values()])
+
+    used_before = {r[0] for r in con.execute("SELECT article_id FROM picks WHERE week != ?", (week,))}
+    recent_titles = [r[0] for r in con.execute("""
+        SELECT a.title FROM picks p JOIN articles a ON a.id = p.article_id
+        WHERE p.week != ? AND a.published >= ?""", (week, (now - timedelta(days=21)).isoformat()))]
+    existing = load_week(con, week)
+    candidates = sorted(
+        (a for a in fresh.values() if a["score"] >= min_score and a["id"] not in used_before),
+        key=lambda a: (a["score"], a["published_dt"]), reverse=True)
+    print(f"Stories from the last {days} days: {len(fresh)}, about the AI software industry: {len(candidates)}")
+
+    picks = select(candidates, existing, limit, max_per_source, recent_titles)
+    new_ids = [a["id"] for a in picks if a["id"] not in {e["id"] for e in existing}]
+    with con:
+        con.executemany("INSERT OR IGNORE INTO picks(week, article_id) VALUES(?, ?)", [(week, i) for i in new_ids])
+
+    picks.sort(key=lambda a: (a["score"], a["published_dt"]), reverse=True)
+    print(f"This week's digest: {len(picks)} of {limit} stories ({len(new_ids)} added this run)\n")
+    for i, a in enumerate(picks, 1):
+        print(f"{i:>3}. [{a['source']}] {a['title']}")
+
+    week_file = out / f"{week}.html"
+    week_file.write_text(render_week(week, picks, len(ok), now), encoding="utf-8")
+    (out / f"{week}.json").write_text(json.dumps(
+        [{k: a[k] for k in ("title", "url", "summary", "source", "category", "score")}
+         | {"published": a["published_dt"].isoformat()} for a in picks], indent=2), encoding="utf-8")
+    (out / "index.html").write_text(render_week(week, picks, len(ok), now), encoding="utf-8")  # latest week
+    (out / "weeks.html").write_text(render_archive(con), encoding="utf-8")
+    print(f"\nDigest:  {week_file}\nLatest:  {out / 'index.html'}\nArchive: {out / 'weeks.html'}")
+
+    if args.open:
+        webbrowser.open(week_file.resolve().as_uri())
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

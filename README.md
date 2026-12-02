@@ -1,0 +1,63 @@
+# AI software news: weekly digest
+
+Collects short news about the AI software industry from news feeds, keeps the best 30 stories each week, and builds a web page you can read in your browser.
+
+It uses only Python's standard library, so there is nothing to install and no API key is needed.
+
+## Run it
+
+You need Python 3.9 or newer. Keep `news_app.py` and `feeds.json` in the same folder, then run:
+
+```
+python news_app.py --open
+```
+
+The app fetches the feeds, picks this week's stories, and opens the digest. Files are written to the `digests/` folder:
+
+- `index.html` always shows the latest week (one lead story, then the rest with topic filters)
+- `weeks.html` lists every week
+- `2026-W49.html` is the digest for that week, kept as an archive
+- `2026-W49.json` is the same stories as data, if you want to use them in another app
+- `news.db` remembers what was already picked, so stories never repeat across weeks
+
+Running it again in the same week only tops the digest up to 30; it never adds duplicates.
+
+## Put it online for free (GitHub Pages)
+
+GitHub runs the app every Monday on its own servers and publishes the page at `https://YOUR-USERNAME.github.io/REPOSITORY-NAME/`. Your computer doesn't need to be on.
+
+1. Sign up at github.com (free) and create a new **public** repository, for example `ai-news`.
+2. On the repository page, click "uploading an existing file", drag in `news_app.py`, `feeds.json` and `README.md`, then click "Commit changes".
+3. Go to Settings, then Pages, and under "Build and deployment" set Source to **GitHub Actions**.
+4. Back on the repository page, click Add file, then Create new file. Name it exactly `.github/workflows/weekly-digest.yml`, paste in the contents of `weekly-digest.yml`, and click "Commit changes".
+5. Saving that file starts the first build. Watch it in the Actions tab; it takes about a minute. Your page is then live at the address above.
+
+After that, it updates every Monday at 07:00 UTC. To rebuild now, open the Actions tab, choose "Weekly AI news digest", and click "Run workflow". Editing `feeds.json` on GitHub also triggers a rebuild.
+
+The page is public, which is required for free GitHub Pages. If a feed fails, open the latest run in the Actions tab and look at the "Build this week's digest" step to see which one. GitHub can pause scheduled runs in a repository with no activity for 60 days; the weekly update normally prevents that, but if it happens, the Actions tab shows a button to turn it back on.
+
+## Run it automatically on your own computer
+
+macOS or Linux: run `crontab -e` and add this line (every Monday at 8:00):
+
+```
+0 8 * * 1 cd /path/to/ai-news-digest && /usr/bin/python3 news_app.py
+```
+
+Windows: open Task Scheduler, choose "Create Basic Task", pick "Weekly", and set the action to start `python` with the argument `news_app.py` and "Start in" set to this folder.
+
+## Change what it collects
+
+Everything common is in `feeds.json`:
+
+- `articles_per_week`: how many stories per week (30)
+- `days`: how far back to look (7)
+- `max_per_source`: limit per outlet, so one site can't fill the whole digest (8)
+- `min_score`: raise it for stricter filtering, lower it for more stories
+- `feeds`: add or remove any RSS or Atom feed; set `"enabled": false` to pause one
+
+To change which topics count as "AI software industry", edit the word lists near the top of `news_app.py` (`AI_RE`, `INDUSTRY_RE`, `NOISE_RE`, and `CATEGORIES`).
+
+## If a feed fails
+
+The app prints each feed that failed and carries on with the rest. News sites sometimes move their feed address or block automated readers; if one keeps failing, remove it or replace it with a working address in `feeds.json`.
