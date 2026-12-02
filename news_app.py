@@ -20,6 +20,7 @@ import json
 import re
 import sqlite3
 import sys
+import time
 import webbrowser
 import xml.etree.ElementTree as ET
 from collections import Counter
@@ -27,6 +28,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 
@@ -143,6 +145,12 @@ def jaccard(a: set, b: set) -> float:
     return len(a & b) / len(a | b) if a and b else 0.0
 
 
+def norm_source(name: str) -> str:
+    name = re.sub(r"\s+", " ", name.strip().lower())
+    name = re.sub(r"^the ", "", name)
+    return re.sub(r"\.com$", "", name)
+
+
 def norm_url(url: str) -> str:
     p = urlsplit(url.strip())
     query = [(k, v) for k, v in parse_qsl(p.query, keep_blank_values=True) if not TRACKING_RE.match(k)]
@@ -202,13 +210,20 @@ def item_link(el) -> str:
     return hrefs[0] if hrefs else ""
 
 
-def fetch(url: str, timeout: int = 20) -> bytes:
-    req = Request(url, headers={
-        "User-Agent": USER_AGENT,
-        "Accept": "application/rss+xml, application/atom+xml, application/xml;q=0.9, */*;q=0.8",
-    })
-    with urlopen(req, timeout=timeout) as resp:
-        return resp.read()
+def fetch(url: str, timeout: int = 20, retries: int = 2) -> bytes:
+    for attempt in range(retries + 1):
+        req = Request(url, headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "application/rss+xml, application/atom+xml, application/xml;q=0.9, */*;q=0.8",
+        })
+        try:
+            with urlopen(req, timeout=timeout) as resp:
+                return resp.read()
+        except HTTPError as e:  # "too many requests" or a temporary outage: wait and try again
+            if e.code in (429, 502, 503) and attempt < retries:
+                time.sleep(10 * (attempt + 1))
+                continue
+            raise
 
 
 def parse_feed(data: bytes, feed_name: str) -> list[dict]:
@@ -534,6 +549,15 @@ def main(argv: list[str] | None = None) -> int:
     feeds = [f for f in cfg["feeds"] if f.get("enabled", True)]
     blocked = [b.lower() for b in cfg.get("blocked_sources", [])]
     feed_caps = {f["name"]: f["max_items"] for f in feeds if "max_items" in f}
+    allowed = {f["name"]: {norm_source(x) for x in f["allowed_sources"]} for f in feeds if "allowed_sources" in f}
+    feed_names = {f["name"] for f in feeds}
+
+    def source_ok(a: dict) -> bool:
+        if any(b in a["source"].lower() for b in blocked):
+            return False
+        if a.get("feed") in allowed and norm_source(a["source"]) not in allowed[a["feed"]]:
+            return False  # e.g. Google News: only the outlets listed in allowed_sources
+        return True
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -566,7 +590,7 @@ def main(argv: list[str] | None = None) -> int:
     for feed, items, err in results:
         recent = 0
         for a in items:
-            if any(b in a["source"].lower() for b in blocked):
+            if not source_ok(a):
                 continue
             if a["published_dt"] is None:
                 a["published_dt"], a["undated"] = now, True
@@ -594,7 +618,14 @@ def main(argv: list[str] | None = None) -> int:
     recent_titles = [r[0] for r in con.execute("""
         SELECT a.title FROM picks p JOIN articles a ON a.id = p.article_id
         WHERE p.week != ? AND a.published >= ?""", (week, (now - timedelta(days=21)).isoformat()))]
-    existing = load_week(con, week)
+    existing, dropped = [], []
+    for a in load_week(con, week):
+        keep = a.get("feed") in feed_names and source_ok(a) and (a["score"] or 0) >= min_score
+        (existing if keep else dropped).append(a)
+    if dropped:
+        with con:
+            con.executemany("DELETE FROM picks WHERE week = ? AND article_id = ?", [(week, a["id"]) for a in dropped])
+        print(f"Removed {len(dropped)} earlier picks this week that no longer match feeds.json")
     candidates = sorted(
         (a for a in fresh.values() if a["score"] >= min_score and a["id"] not in used_before),
         key=lambda a: (a["score"], a["published_dt"]), reverse=True)

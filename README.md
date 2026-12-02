@@ -55,7 +55,10 @@ Everything common is in `feeds.json`:
 - `max_per_source`: limit per outlet, so one site can't fill the whole digest (8)
 - `min_score`: raise it for stricter filtering, lower it for more stories
 - `feeds`: add or remove any RSS or Atom feed; set `"enabled": false` to pause one; add `"max_items": 6` to a feed to limit how many stories it can contribute (used for Google News, which mixes in many small sites)
+- `allowed_sources` (on the Google News feed): only these outlets are used from Google News. It is set to US news outlets, so the digest only contains news from the USA; add or remove names to change that
 - `blocked_sources`: outlets that are never used, such as press-release sites
+
+Changes to `feeds.json` apply to the current week on the next run: earlier picks that no longer match are removed and replaced.
 
 Sponsored or paid posts are skipped automatically, and market-research press releases ("market to reach $X billion at Y% CAGR") are filtered out.
 
