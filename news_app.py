@@ -471,11 +471,26 @@ color:var(--ink);padding:6px 13px;border-radius:999px;cursor:pointer}
 .filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .filters button[aria-pressed="true"] span{color:inherit;opacity:.7}
 .list{list-style:none;margin:0;padding:0}
-.item{display:grid;grid-template-columns:150px 1fr;gap:6px 28px;padding:22px 0;border-top:1px solid var(--line)}
+.item{display:grid;grid-template-columns:150px 1fr;gap:6px 28px;padding:18px 0;border-top:1px solid var(--line);cursor:pointer}
 .side{display:flex;flex-direction:column;gap:2px}
 .src{font-size:14px;font-weight:600}
 .date{font-size:13px;color:var(--muted)}
-.item h2{font-family:var(--display);font-weight:600;font-size:20px;line-height:1.25;margin:0 0 6px;text-wrap:pretty}
+.item h2{font-family:var(--display);font-weight:600;font-size:20px;line-height:1.25;margin:0;text-wrap:pretty}
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.toggle{flex:none;display:grid;place-items:center;width:36px;height:36px;margin-top:-5px;padding:0;
+border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer}
+.toggle:hover{border-color:var(--ink)}
+.toggle svg{transition:transform .2s ease}
+.toggle[aria-expanded="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.panel{padding-top:12px}
+.panel-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.more{font-size:14px;font-weight:600;color:var(--accent);text-underline-offset:3px}
+.list-tools{display:flex;justify-content:flex-end;margin:0 0 4px}
+.expand-all{font:inherit;font-size:14px;color:var(--muted);background:none;border:0;padding:8px 0;
+text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.expand-all:hover{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.toggle svg{transition:none}}
 .item h2 a:hover{text-decoration:underline;text-underline-offset:3px}
 .item p{margin:0 0 10px;color:var(--muted);max-width:64ch}
 .weeks{list-style:none;margin:0;padding:0}
@@ -496,7 +511,29 @@ buttons.forEach(b=>b.addEventListener('click',()=>{
   buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
   items.forEach(i=>{i.hidden=cat!=='all'&&i.dataset.cat!==cat;});
 }));
+const setOpen=(t,open)=>{
+  t.setAttribute('aria-expanded',String(open));
+  t.setAttribute('aria-label',(open?'Hide':'Show')+' summary');
+  document.getElementById(t.getAttribute('aria-controls')).hidden=!open;
+};
+const toggles=[...document.querySelectorAll('.list .toggle')];
+toggles.forEach(t=>t.addEventListener('click',()=>setOpen(t,t.getAttribute('aria-expanded')!=='true')));
+items.forEach(i=>i.addEventListener('click',e=>{
+  if(e.target.closest('a,button')||String(window.getSelection())) return;  // links open the article
+  i.querySelector('.toggle').click();
+}));
+const all=document.querySelector('.expand-all');
+if(all) all.addEventListener('click',()=>{
+  const open=all.dataset.open!=='true';
+  all.dataset.open=String(open);
+  all.textContent=open?'Collapse all':'Expand all';
+  toggles.forEach(t=>setOpen(t,open));
+});
 """
+
+CHEVRON = ('<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">'
+           '<path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.8" '
+           'stroke-linecap="round" stroke-linejoin="round"/></svg>')
 
 
 def esc(s: str) -> str:
@@ -559,20 +596,26 @@ def render_week(week: str, picks: list[dict], n_sources: int, built: datetime) -
                            f"{esc(name)}<span>{counts[name]}</span></button></li>")
 
     rows = []
-    for a in rest:
+    for n, a in enumerate(rest, 1):
         summary = f"<p>{esc(a['summary'])}</p>" if a["summary"] else ""
         minutes = f'<span class="date">{read_time(a)}</span>' if read_time(a) else ""
+        link = f'href="{esc(a["url"])}" target="_blank" rel="noopener"'
         rows.append(
             f'<li class="item" data-cat="{slug(a["category"])}">'
             f'<div class="side"><span class="src">{esc(a["source"])}</span>'
             f'<span class="date">{day(a["published_dt"])}</span>{minutes}</div>'
-            f'<div><h2><a href="{esc(a["url"])}" target="_blank" rel="noopener">{esc(a["title"])}</a></h2>'
-            f'{summary}<span class="tag">{esc(a["category"])}</span></div></li>')
+            f'<div class="main"><div class="head"><h2><a {link}>{esc(a["title"])}</a></h2>'
+            f'<button type="button" class="toggle" aria-expanded="false" aria-controls="story-{n}" '
+            f'aria-label="Show summary">{CHEVRON}</button></div>'
+            f'<div class="panel" id="story-{n}" hidden>{summary}<div class="panel-foot">'
+            f'<span class="tag">{esc(a["category"])}</span>'
+            f'<a class="more" {link}>Read the full article on {esc(a["source"])}</a></div></div></div></li>')
 
     span = date_range([a["published_dt"] for a in picks])
     foot = (f'<p class="foot">{len(picks)} stories published {span}, chosen from {n_sources} feeds. '
             f"Updated {day(built)}, {built:%H:%M} UTC.</p>")
     body = (top + lead_html + f'<ul class="filters" aria-label="Filter by topic">{"".join(buttons)}</ul>'
+            + '<div class="list-tools"><button type="button" class="expand-all">Expand all</button></div>'
             + f'<ul class="list">{"".join(rows)}</ul>' + foot)
     return page(f"AI software news, {week_label(week)}", body, FILTER_JS)
 

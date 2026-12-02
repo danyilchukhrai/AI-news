@@ -14,7 +14,7 @@ python news_app.py --open
 
 The app fetches the feeds, picks this week's stories, and opens the digest. Files are written to the `digests/` folder:
 
-- `index.html` always shows the latest week (one lead story, then the rest with topic filters)
+- `index.html` always shows the latest week: one lead story, then a list of titles. Tap a title to open the article, or tap the arrow (or anywhere on the row) to see its summary, topic and reading time. Use the topic filters or "Expand all" to scan faster
 - `weeks.html` lists every week
 - `2026-W49.html` is the digest for that week, kept as an archive
 - `2026-W49.json` is the same stories as data, if you want to use them in another app
