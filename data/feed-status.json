@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-07T20:24:04+00:00",
+  "checked": "2026-12-15T03:00:32+00:00",
   "feeds": [
     {
       "name": "TechCrunch AI",
@@ -26,8 +26,8 @@
       "name": "MIT Technology Review",
       "ok": true,
       "error": null,
-      "items": 5,
-      "last_7_days": 3
+      "items": 6,
+      "last_7_days": 4
     },
     {
       "name": "Ars Technica AI",
@@ -47,8 +47,8 @@
       "name": "The New York Times",
       "ok": true,
       "error": null,
-      "items": 38,
-      "last_7_days": 38
+      "items": 23,
+      "last_7_days": 23
     },
     {
       "name": "CNBC",
@@ -68,8 +68,8 @@
       "name": "Google News",
       "ok": true,
       "error": null,
-      "items": 60,
-      "last_7_days": 1
+      "items": 58,
+      "last_7_days": 3
     }
   ]
 }
